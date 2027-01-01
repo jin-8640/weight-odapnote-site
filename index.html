@@ -1,0 +1,258 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>웨이트 오답노트 — 헬스장 상식을 논문으로 채점하는 운동 정보 사이트</title>
+  <meta name="description" content="웨이트 오답노트는 헬스장 상식을 1차 논문 수치로 채점하고, 오늘 헬스장에서 바로 쓸 행동으로 번역하는 운동과학 정보 사이트입니다. 아티클 14편, 1RM·단백질·주간 볼륨 계산기.">
+  <meta name="theme-color" content="#F6EFE3">
+  <meta property="og:title" content="웨이트 오답노트 — 헬스장 상식을 논문으로 채점">
+  <meta property="og:description" content="운동·영양·회복 통념을 논문으로 다시 채점하고 다음 세트 행동으로 번역합니다.">
+  <meta property="og:type" content="website">
+  <link rel="icon" type="image/svg+xml" href="assets/img/favicon.svg">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">본문으로 바로가기</a>
+
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <a class="brand" href="#top" aria-label="웨이트 오답노트 처음으로">
+        <img class="brand-avatar" src="assets/img/mascot_avatar.webp" alt="" width="44" height="44">
+        <span class="brand-text">
+          <strong>웨이트 오답노트</strong>
+          <span class="brand-sub">논문으로 채점하는 헬스장 상식</span>
+        </span>
+      </a>
+      <nav class="site-nav" aria-label="주요 섹션">
+        <a href="#articles">아티클</a>
+        <a href="#calculators">계산기</a>
+        <a href="#about">채널·고지</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main">
+    <!-- ───────────── HERO ───────────── -->
+    <section class="hero" id="top" aria-labelledby="hero-title">
+      <div class="wrap hero-grid">
+        <div class="hero-copy">
+          <p class="kicker"><span class="kicker-dot" aria-hidden="true"></span>운동과학 논문 채점 노트</p>
+          <h1 id="hero-title">헬스장 상식을 <mark>논문으로 채점</mark>하고,<br>다음 세트 행동으로.</h1>
+          <p class="lead">웨이트 오답노트는 운동·영양·회복에 관한 통념을 1차 논문 수치로 다시 채점해, 오늘 헬스장에서 바로 쓸 행동으로 번역합니다.</p>
+        </div>
+
+        <figure class="hero-visual">
+          <img src="assets/img/mascot_hero.webp" alt="핑크 수염과 핑크 트렁크를 한 클레이 보디빌더 마스코트가 양팔을 들어 힘을 보여 주는 모습" width="560" height="653">
+          <figcaption class="hero-sticker">정품 클레이 마스코트 · 웨이트 오답노트</figcaption>
+        </figure>
+
+        <section class="quiz-card" id="quiz-card" aria-labelledby="quiz-title">
+          <div class="quiz-head">
+            <h2 class="quiz-title" id="quiz-title"><span class="quiz-badge">오늘의 오답노트</span></h2>
+            <span class="quiz-date" id="quiz-date"></span>
+          </div>
+          <p class="quiz-claim" id="quiz-claim"></p>
+          <div class="quiz-options" id="quiz-options" role="group" aria-label="퀴즈 선택지"></div>
+          <div class="quiz-result" id="quiz-result" hidden>
+            <p class="quiz-verdict" id="quiz-verdict"></p>
+            <p class="quiz-explain" id="quiz-explain"></p>
+            <div class="quiz-actions">
+              <a class="btn btn-small btn-primary" id="quiz-article-link" href="#articles">근거 아티클 보기</a>
+              <button class="btn btn-small btn-ghost" type="button" id="quiz-next">다른 퀴즈 보기</button>
+            </div>
+          </div>
+        </section>
+      </div>
+    </section>
+
+    <!-- ───────────── ARTICLES ───────────── -->
+    <section class="section" id="articles" aria-labelledby="articles-title">
+      <div class="wrap">
+        <header class="section-head">
+          <p class="section-kicker">논문 채점 아카이브</p>
+          <h2 id="articles-title">오답 판정이 붙은 아티클</h2>
+          <p class="section-desc">카드를 누르면 <strong>핵심 결론 3줄 · 근거 수치 비교 · 한계와 예외 · 오늘 운동 체크리스트 · 참고 논문</strong>이 한 번에 열립니다. 판정 배지는 <span class="badge badge-reversal">반전</span> <span class="badge badge-equivalent">조건부 동등</span> <span class="badge badge-partial">부분 사실</span> 세 가지입니다.</p>
+        </header>
+
+        <div class="toolbar">
+          <div class="chips" id="category-chips" role="group" aria-label="카테고리 필터"></div>
+          <div class="toolbar-right">
+            <label class="search-box" for="search-input">
+              <span class="sr-only">아티클 검색</span>
+              <svg class="search-icon" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M16.5 16.5 21 21" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>
+              <input id="search-input" type="search" placeholder="키워드 검색" autocomplete="off" enterkeyhint="search">
+            </label>
+            <label class="sort-box" for="sort-select">
+              <span class="sr-only">정렬</span>
+              <select id="sort-select">
+                <option value="latest">최신순</option>
+                <option value="title">제목 가나다순</option>
+                <option value="papers">논문 많은 순</option>
+              </select>
+            </label>
+          </div>
+        </div>
+
+        <p class="result-count" id="result-count" role="status" aria-live="polite"></p>
+
+        <div class="card-grid" id="card-grid"></div>
+
+        <div class="empty-state" id="empty-state" hidden>
+          <p><strong>검색 결과가 없습니다.</strong></p>
+          <p>다른 키워드로 찾아보거나 <button type="button" class="link-btn" id="empty-reset">전체 아티클 보기</button>를 눌러 주세요.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ───────────── CALCULATORS ───────────── -->
+    <section class="section section-alt" id="calculators" aria-labelledby="calc-title">
+      <div class="wrap">
+        <header class="section-head">
+          <p class="section-kicker">0원 순수 계산기 · 서버 전송 없음</p>
+          <h2 id="calc-title">실전 운동 계산기 3종</h2>
+          <p class="section-desc">입력한 값은 이 브라우저 안에서만 계산됩니다. 아무것도 서버로 보내지 않습니다.</p>
+        </header>
+
+        <div class="calc-grid">
+          <!-- 1RM -->
+          <article class="calc-card" aria-labelledby="calc-1rm-title">
+            <h3 id="calc-1rm-title"><span class="calc-num">01</span>1RM 추정 계산기</h3>
+            <p class="calc-sub">Epley 공식 <code>1RM = 중량 × (1 + 반복 ÷ 30)</code></p>
+            <div class="calc-fields">
+              <label class="field">
+                <span>들어 올린 중량 (kg)</span>
+                <input id="rm-weight" type="number" inputmode="decimal" min="1" max="500" step="0.5" value="80" aria-describedby="rm-error">
+              </label>
+              <label class="field">
+                <span>성공한 반복 수 (1~15회)</span>
+                <input id="rm-reps" type="number" inputmode="numeric" min="1" max="15" step="1" value="5" aria-describedby="rm-error">
+              </label>
+            </div>
+            <p class="calc-error" id="rm-error" role="alert" hidden></p>
+            <div class="calc-output" aria-live="polite">
+              <p class="calc-label">추정 1RM</p>
+              <p class="calc-big"><span id="rm-result">93.3</span><small>kg</small></p>
+            </div>
+            <div class="table-wrap">
+              <table class="rm-table" aria-label="추정 1RM 기준 권장 세트 중량표">
+                <thead>
+                  <tr><th scope="col">강도</th><th scope="col">목표 반복</th><th scope="col">중량</th></tr>
+                </thead>
+                <tbody id="rm-table-body"></tbody>
+              </table>
+            </div>
+            <p class="calc-note">반복 수가 많을수록 Epley 공식의 오차가 커집니다. 1~10회 구간에서 가장 참고하기 좋습니다.</p>
+          </article>
+
+          <!-- Protein -->
+          <article class="calc-card" aria-labelledby="calc-protein-title">
+            <h3 id="calc-protein-title"><span class="calc-num">02</span>일일 단백질 목표 계산기</h3>
+            <p class="calc-sub">하루 <code>1.6~2.2 g/kg</code> · 한 끼 <code>0.4 g/kg</code></p>
+            <div class="calc-fields">
+              <label class="field field-wide">
+                <span>체중 (kg)</span>
+                <input id="pro-weight" type="number" inputmode="decimal" min="30" max="250" step="0.5" value="80" aria-describedby="pro-error">
+              </label>
+            </div>
+            <p class="calc-error" id="pro-error" role="alert" hidden></p>
+            <div class="calc-output" aria-live="polite">
+              <p class="calc-label">하루 단백질 목표</p>
+              <p class="calc-big"><span id="pro-result">128~176</span><small>g / 일</small></p>
+            </div>
+            <ul class="calc-list" id="pro-breakdown"></ul>
+            <p class="calc-note">1.6 g/kg은 최소 목표, 2.2 g/kg은 상위 목표입니다. 한 끼 0.4 g/kg씩 4끼를 먹으면 하루 1.6 g/kg가 됩니다. 총량이 먼저, 끼니 배분은 그다음입니다.</p>
+          </article>
+
+          <!-- Volume -->
+          <article class="calc-card" aria-labelledby="calc-volume-title">
+            <h3 id="calc-volume-title"><span class="calc-num">03</span>주간 볼륨 계산기</h3>
+            <p class="calc-sub">볼륨 = 무게 × 반복 × 세트 × 주간 빈도</p>
+            <div class="calc-fields">
+              <label class="field">
+                <span>무게 (kg)</span>
+                <input id="vol-weight" type="number" inputmode="decimal" min="0" max="1000" step="0.5" value="60" aria-describedby="vol-error">
+              </label>
+              <label class="field">
+                <span>반복 수</span>
+                <input id="vol-reps" type="number" inputmode="numeric" min="1" max="100" step="1" value="10" aria-describedby="vol-error">
+              </label>
+              <label class="field">
+                <span>세트 수</span>
+                <input id="vol-sets" type="number" inputmode="numeric" min="1" max="30" step="1" value="3" aria-describedby="vol-error">
+              </label>
+              <label class="field">
+                <span>주간 빈도 (회/주)</span>
+                <input id="vol-freq" type="number" inputmode="numeric" min="1" max="14" step="1" value="2" aria-describedby="vol-error">
+              </label>
+            </div>
+            <p class="calc-error" id="vol-error" role="alert" hidden></p>
+            <div class="calc-output" aria-live="polite">
+              <p class="calc-label">주간 총 볼륨</p>
+              <p class="calc-big"><span id="vol-result">3,600</span><small>kg</small></p>
+            </div>
+            <ul class="calc-list" id="vol-breakdown"></ul>
+            <p class="calc-note">한 종목 기준입니다. 같은 주간 볼륨끼리 비교하면 “무게를 올릴지, 반복을 늘릴지”를 판단하기 쉬워집니다.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- ───────────── ABOUT ───────────── -->
+    <section class="section" id="about" aria-labelledby="about-title">
+      <div class="wrap about-grid">
+        <div class="about-copy">
+          <p class="section-kicker">채널 · 고지</p>
+          <h2 id="about-title">웨이트 오답노트는 이렇게 만듭니다</h2>
+          <p>운동·영양·회복에 관한 헬스장 통념을 골라, 동료심사 1차 논문의 실제 수치와 연구 한계를 함께 확인합니다. 결론은 “오답 판정”과 “오늘 운동 체크리스트”로 번역해 유튜브 롱폼·쇼츠와 인스타그램 릴스·카드뉴스로도 발행합니다.</p>
+          <p>사이트의 모든 수치와 논문 정보는 제작 시 확인한 1차 문헌에서 가져왔습니다. 확인되지 않은 값은 쓰지 않았고, 아직 공개하지 않은 영상은 <strong>공개 예정</strong>으로 표시합니다.</p>
+          <div class="about-links">
+            <a class="btn btn-primary" href="https://www.youtube.com/@weight_odabnote" target="_blank" rel="noopener noreferrer">YouTube @weight_odabnote</a>
+            <a class="btn btn-ghost" href="https://www.instagram.com/weight_odabnote/" target="_blank" rel="noopener noreferrer">Instagram @weight_odabnote</a>
+          </div>
+        </div>
+        <aside class="about-card" aria-label="안내 사항">
+          <h3>꼭 읽어 주세요</h3>
+          <ul class="about-notes">
+            <li><strong>의료 자문 대체 불가</strong> — 운동과학 정보 전달 목적이며 의학적 진단·처방·치료를 대신하지 않습니다. 통증·부상·질환이 있으면 의사·물리치료사 등 전문가와 상의하세요.</li>
+            <li><strong>AI 제작·검증 고지</strong> — 영상과 이미지는 AI 음성·AI 생성 이미지로 제작했고, 수치·출처·연구 한계는 사람이 확인한 1차 논문을 기준으로 검증했습니다.</li>
+            <li><strong>개인차</strong> — 모든 수치는 연구에 참여한 집단의 평균입니다. 내 훈련 경력·회복·식단에 맞춰 조정하세요.</li>
+            <li><strong>배포 안내</strong> — 이 사이트는 GitHub Pages 무료 호스팅으로 올릴 수 있도록 <a href="DEPLOY_GUIDE.md">DEPLOY_GUIDE.md</a>를 함께 두었습니다.</li>
+          </ul>
+        </aside>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap footer-inner">
+      <div class="footer-brand">
+        <img src="assets/img/mascot_avatar.webp" alt="" width="40" height="40">
+        <div>
+          <strong>웨이트 오답노트</strong>
+          <p>헬스장 상식을 논문으로 채점하고, 다음 세트 행동으로 번역합니다.</p>
+        </div>
+      </div>
+      <p class="footer-disclaimer">이 사이트의 내용은 운동과학 정보 전달 목적이며 의학적 진단·처방·치료를 대체하지 않습니다. · AI 생성 음성·이미지로 제작한 콘텐츠를 포함합니다. · <span id="footer-updated">기준일 2027-01-01</span></p>
+    </div>
+  </footer>
+
+  <!-- ───────────── ARTICLE MODAL ───────────── -->
+  <div class="modal" id="article-modal" hidden>
+    <div class="modal-backdrop" data-close></div>
+    <div class="modal-panel" role="dialog" aria-modal="true" aria-labelledby="modal-title" tabindex="-1">
+      <button class="modal-close" type="button" aria-label="아티클 닫기" data-close>
+        <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>
+      </button>
+      <div class="modal-body" id="modal-content"></div>
+    </div>
+  </div>
+
+  <noscript>
+    <div class="wrap noscript-note">이 사이트의 아티클 목록·계산기는 자바스크립트로 동작합니다. 브라우저에서 자바스크립트를 허용해 주세요.</div>
+  </noscript>
+
+  <script src="data/articles.js" defer></script>
+  <script src="app.js" defer></script>
+</body>
+</html>
