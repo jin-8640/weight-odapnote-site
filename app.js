@@ -1,9 +1,9 @@
 /* ==========================================================================
    웨이트 오답노트 — 사이트 스크립트 (순수 JS, 프레임워크·외부 의존 0)
-   - 아티클 목록: 카테고리 필터 · 실시간 검색 · 정렬
+   - 아티클 목록: 카테고리 필터 · 형식 필터 · 실시간 검색(하이라이트) · 정렬
    - 상세 모달: 해시 라우팅(#article/<id>) · Esc/배경 클릭 닫기 · 포커스 복귀
    - 오늘의 오답노트 퀴즈 (즉시 채점)
-   - 실전 계산기 3종 (1RM · 단백질 · 주간 볼륨)
+   - 실전 계산기 4종 (1RM · 단백질 · 주간 볼륨 · 카페인 프리워크아웃)
    - 체크리스트: localStorage에만 저장 (서버 전송 없음)
    ========================================================================== */
 (function () {
@@ -14,12 +14,21 @@
 
   var state = {
     category: "all",
+    format: "all",
     query: "",
     sort: "latest",
     quizIndex: 0,
     openArticle: null,
     lastFocus: null
   };
+
+  var FORMAT_CHIPS = [
+    { id: "all", label: "전체" },
+    { id: "longform", label: "롱폼" },
+    { id: "shorts-quiz", label: "쇼츠·퀴즈" },
+    { id: "story", label: "상황극·법정·다큐" },
+    { id: "scheduled", label: "공개 예정" }
+  ];
 
   function $(sel, root) { return (root || document).querySelector(sel); }
   function $$(sel, root) { return Array.prototype.slice.call((root || document).querySelectorAll(sel)); }
@@ -74,6 +83,47 @@
     var el = $("#footer-updated");
     if (el && DATA.meta && DATA.meta.updated) el.textContent = "기준일 " + DATA.meta.updated;
     document.title = DATA.meta.siteName + " — 헬스장 상식을 논문으로 채점하는 운동 정보 사이트";
+    setupHeroStats();
+  }
+
+  function uniquePapers() {
+    var seen = {};
+    DATA.articles.forEach(function (a) {
+      (a.papers || []).forEach(function (p) {
+        var key = (p.url || "").trim();
+        if (!key) key = String(p.id || "").split("·")[0].trim() || String(p.cite || "").trim().toLowerCase();
+        seen[key] = 1;
+      });
+    });
+    return Object.keys(seen).length;
+  }
+
+  function liveLinkCount() {
+    var n = 0;
+    DATA.articles.forEach(function (a) {
+      (a.links || []).forEach(function (l) { if (l.url) n += 1; });
+    });
+    return n;
+  }
+
+  function setupHeroStats() {
+    var box = $("#hero-stats");
+    if (!box) return;
+    var calcCount = $$("#calculators .calc-card").length;
+    var stats = {
+      articles: DATA.articles.length,
+      papers: uniquePapers(),
+      links: liveLinkCount(),
+      quizzes: (DATA.quizzes || []).length,
+      calculators: calcCount
+    };
+    Object.keys(stats).forEach(function (k) {
+      var el = box.querySelector('[data-stat="' + k + '"]');
+      if (el) el.textContent = fmtNum(stats[k], 0);
+    });
+    var pub = DATA.articles.filter(function (a) { return a.status !== "scheduled"; }).length;
+    var sch = DATA.articles.length - pub;
+    box.setAttribute("title", "아티클 " + DATA.articles.length + "편(공개 " + pub + " · 공개 예정 " + sch + ") · 고유 참고 논문 " + stats.papers + "편");
   }
 
   /* ───────────────────────── 오늘의 오답노트 퀴즈 ───────────────────────── */
@@ -143,31 +193,96 @@
   }
 
   /* ───────────────────────── 필터 · 검색 · 정렬 · 카드 ───────────────────────── */
+  function formatLabel(id) {
+    var f = FORMAT_CHIPS.filter(function (x) { return x.id === id; })[0];
+    return f ? f.label : id;
+  }
+
+  function formatsOf(a) {
+    if (a.formats && a.formats.length) return a.formats;
+    if (a.format) return [a.format];
+    return ["longform"];
+  }
+
+  function matchFormat(a, fmt) {
+    if (fmt === "all") return true;
+    if (fmt === "scheduled") return a.status === "scheduled";
+    if (a.status === "scheduled") return false;
+    var fm = formatsOf(a);
+    if (fmt === "longform") return fm.indexOf("longform") !== -1;
+    if (fmt === "shorts-quiz") return fm.indexOf("shorts") !== -1 || fm.indexOf("quiz") !== -1;
+    if (fmt === "story") return fm.indexOf("skit") !== -1 || fm.indexOf("court") !== -1 || fm.indexOf("docu") !== -1;
+    return true;
+  }
+
   function setupFilters() {
     var box = $("#category-chips");
-    if (!box) return;
-    var total = DATA.articles.length;
-    var html = DATA.categories.map(function (c) {
-      var count = c.id === "all" ? total : DATA.articles.filter(function (a) { return a.category === c.id; }).length;
-      return '<button type="button" class="chip" data-cat="' + esc(c.id) + '" aria-pressed="' + (c.id === state.category ? "true" : "false") + '">' +
-        esc(c.label) + ' <span class="chip-count">' + count + "</span></button>";
-    }).join("");
-    box.innerHTML = html;
-    $$(".chip", box).forEach(function (btn) {
-      btn.addEventListener("click", function () {
-        state.category = btn.getAttribute("data-cat");
-        $$(".chip", box).forEach(function (b) {
-          b.setAttribute("aria-pressed", b === btn ? "true" : "false");
-        });
-        renderArticles();
-      });
-    });
-
+    var fbox = $("#format-chips");
     var search = $("#search-input");
+    var clearBtn = $("#search-clear");
+
+    if (box) {
+      var total = DATA.articles.length;
+      var html = DATA.categories.map(function (c) {
+        var count = c.id === "all" ? total : DATA.articles.filter(function (a) { return a.category === c.id; }).length;
+        return '<button type="button" class="chip" data-cat="' + esc(c.id) + '" aria-pressed="' + (c.id === state.category ? "true" : "false") + '">' +
+          esc(c.label) + ' <span class="chip-count">' + count + "</span></button>";
+      }).join("");
+      box.innerHTML = html;
+      $$(".chip", box).forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          state.category = btn.getAttribute("data-cat");
+          $$(".chip", box).forEach(function (b) {
+            b.setAttribute("aria-pressed", b === btn ? "true" : "false");
+          });
+          renderArticles();
+        });
+      });
+    }
+
+    if (fbox) {
+      fbox.innerHTML = FORMAT_CHIPS.map(function (f) {
+        var count = DATA.articles.filter(function (a) { return matchFormat(a, f.id); }).length;
+        return '<button type="button" class="chip chip-format" data-format="' + esc(f.id) + '" aria-pressed="' + (f.id === state.format ? "true" : "false") + '">' +
+          esc(f.label) + ' <span class="chip-count">' + count + "</span></button>";
+      }).join("");
+      $$(".chip", fbox).forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          state.format = btn.getAttribute("data-format");
+          $$(".chip", fbox).forEach(function (b) {
+            b.setAttribute("aria-pressed", b === btn ? "true" : "false");
+          });
+          renderArticles();
+        });
+      });
+    }
+
+    function syncClear() {
+      if (clearBtn && search) clearBtn.hidden = !search.value;
+    }
     if (search) {
       search.addEventListener("input", function () {
         state.query = search.value || "";
+        syncClear();
         renderArticles();
+      });
+      search.addEventListener("keydown", function (e) {
+        if (e.key === "Escape" && search.value) {
+          e.preventDefault();
+          search.value = "";
+          state.query = "";
+          syncClear();
+          renderArticles();
+        }
+      });
+    }
+    if (clearBtn && search) {
+      clearBtn.addEventListener("click", function () {
+        search.value = "";
+        state.query = "";
+        syncClear();
+        renderArticles();
+        search.focus();
       });
     }
     var sort = $("#sort-select");
@@ -181,31 +296,48 @@
     if (reset) {
       reset.addEventListener("click", function () {
         state.category = "all";
+        state.format = "all";
         state.query = "";
         state.sort = "latest";
         if (search) search.value = "";
         if (sort) sort.value = "latest";
-        $$(".chip", box).forEach(function (b) {
-          b.setAttribute("aria-pressed", b.getAttribute("data-cat") === "all" ? "true" : "false");
-        });
+        if (box) {
+          $$(".chip", box).forEach(function (b) {
+            b.setAttribute("aria-pressed", b.getAttribute("data-cat") === "all" ? "true" : "false");
+          });
+        }
+        if (fbox) {
+          $$(".chip", fbox).forEach(function (b) {
+            b.setAttribute("aria-pressed", b.getAttribute("data-format") === "all" ? "true" : "false");
+          });
+        }
+        syncClear();
         renderArticles();
         if (search) search.focus();
       });
     }
+    syncClear();
   }
 
   function haystack(a) {
     return [
       a.title, a.dek, a.verdictNote, a.series, catLabel(a.category),
-      (a.tags || []).join(" "), (a.conclusions || []).join(" ")
+      (a.tags || []).join(" "), (a.conclusions || []).join(" "), (a.limits || []).join(" "),
+      (a.checklist || []).join(" "),
+      (a.papers || []).map(function (p) { return [p.cite, p.journal, p.id].join(" "); }).join(" ")
     ].join(" ").toLowerCase();
   }
 
+  function queryTerms() {
+    return state.query.trim().toLowerCase().split(/\s+/).filter(Boolean);
+  }
+
   function filteredArticles() {
-    var terms = state.query.trim().toLowerCase().split(/\s+/).filter(Boolean);
+    var terms = queryTerms();
     var list = DATA.articles.map(function (a, i) { return { a: a, i: i }; }).filter(function (x) {
       var a = x.a;
       if (state.category !== "all" && a.category !== state.category) return false;
+      if (!matchFormat(a, state.format)) return false;
       if (!terms.length) return true;
       var h = haystack(a);
       return terms.every(function (t) { return h.indexOf(t) !== -1; });
@@ -222,7 +354,36 @@
     return list.map(function (x) { return x.a; });
   }
 
-  function cardHTML(a) {
+  function highlightText(text, terms) {
+    var s = String(text == null ? "" : text);
+    if (!terms || !terms.length) return esc(s);
+    var lower = s.toLowerCase();
+    var ranges = [];
+    terms.forEach(function (t) {
+      var from = 0, idx;
+      while ((idx = lower.indexOf(t, from)) !== -1) {
+        ranges.push([idx, idx + t.length]);
+        from = idx + t.length;
+      }
+    });
+    if (!ranges.length) return esc(s);
+    ranges.sort(function (a, b) { return a[0] - b[0]; });
+    var merged = [];
+    ranges.forEach(function (r) {
+      var last = merged[merged.length - 1];
+      if (last && r[0] <= last[1]) last[1] = Math.max(last[1], r[1]);
+      else merged.push([r[0], r[1]]);
+    });
+    var out = "", pos = 0;
+    merged.forEach(function (r) {
+      out += esc(s.slice(pos, r[0])) + "<mark>" + esc(s.slice(r[0], r[1])) + "</mark>";
+      pos = r[1];
+    });
+    out += esc(s.slice(pos));
+    return out;
+  }
+
+  function cardHTML(a, terms) {
     var v = verdictInfo(a.verdict);
     var scheduled = a.status === "scheduled";
     return '<a class="card" href="#article/' + esc(a.id) + '" data-id="' + esc(a.id) + '">' +
@@ -235,8 +396,8 @@
       "</div>" +
       '<div class="card-body">' +
         '<p class="card-cat">' + esc(catLabel(a.category)) + " <span>· " + esc(a.series) + "</span></p>" +
-        '<h3 class="card-title">' + esc(a.title) + "</h3>" +
-        '<p class="card-dek">' + esc(a.dek) + "</p>" +
+        '<h3 class="card-title">' + highlightText(a.title, terms) + "</h3>" +
+        '<p class="card-dek">' + highlightText(a.dek, terms) + "</p>" +
         '<p class="card-meta"><span>' + esc(a.date) + "</span><span>논문 " + esc(a.paperCount) + "편</span></p>" +
       "</div>" +
     "</a>";
@@ -247,10 +408,20 @@
     var countEl = $("#result-count");
     var empty = $("#empty-state");
     if (!grid) return;
+    var terms = queryTerms();
     var list = filteredArticles();
-    grid.innerHTML = list.map(cardHTML).join("");
+    grid.innerHTML = list.map(function (a) { return cardHTML(a, terms); }).join("");
     if (countEl) {
-      countEl.innerHTML = "<strong>" + list.length + "개</strong> 아티클 표시 · 전체 " + DATA.articles.length + "개";
+      var q = state.query.trim();
+      var bits = [];
+      if (q) bits.push('“' + esc(q) + '” 검색');
+      if (state.category !== "all") bits.push(esc(catLabel(state.category)));
+      if (state.format !== "all") bits.push("형식 " + esc(formatLabel(state.format)));
+      var pub = DATA.articles.filter(function (a) { return a.status !== "scheduled"; }).length;
+      var sch = DATA.articles.length - pub;
+      countEl.innerHTML = "<strong>" + list.length + "개</strong> 아티클 표시" +
+        (bits.length ? " · " + bits.join(" · ") : "") +
+        " · 전체 " + DATA.articles.length + "개 (공개 " + pub + " · 공개 예정 " + sch + ")";
     }
     if (empty) empty.hidden = list.length !== 0;
   }
@@ -309,7 +480,8 @@
           '<h2 class="m-title" id="modal-title">' + esc(a.title) + "</h2>" +
           '<p class="m-dek">' + esc(a.dek) + "</p>" +
           '<p class="m-verdict-note"><strong>' + esc(v.label) + "</strong> · " + esc(a.verdictNote) + "</p>" +
-          '<p class="m-meta"><span>기준일 ' + esc(a.date) + "</span><span>참고 논문 " + esc(a.paperCount) + "편</span></p>" +
+          '<p class="m-meta"><span>기준일 ' + esc(a.date) + "</span><span>참고 논문 " + esc(a.paperCount) + "편</span>" +
+            (scheduled && a.scheduledFor ? "<span>공개 예정 " + esc(a.scheduledFor) + "</span>" : "") + "</p>" +
         "</div>" +
         '<figure class="m-cover"><img src="' + esc(a.cover) + '" alt="" width="720" height="900"></figure>' +
       "</section>" +
@@ -445,7 +617,7 @@
     window.addEventListener("hashchange", syncFromHash);
   }
 
-  /* ───────────────────────── 실전 계산기 3종 ───────────────────────── */
+  /* ───────────────────────── 실전 계산기 4종 ───────────────────────── */
   function setError(el, msg) {
     if (!el) return;
     if (msg) { el.textContent = msg; el.hidden = false; }
@@ -546,6 +718,32 @@
       };
       [vW, vR, vS, vF].forEach(function (el) { el.addEventListener("input", calcVol); });
       calcVol();
+    }
+
+    /* 카페인 프리워크아웃 */
+    var cafW = $("#caf-weight"), cafErr = $("#caf-error"), cafOut = $("#caf-result"), cafList = $("#caf-breakdown");
+    if (cafW && cafOut && cafList) {
+      var calcCaf = function () {
+        var w = parseFloat(cafW.value);
+        var err = "";
+        if (!isFinite(w) || w < 30 || w > 250) err = "체중은 30~250kg 사이 숫자로 입력해 주세요.";
+        setError(cafErr, err);
+        if (err) {
+          cafOut.textContent = "—";
+          cafList.innerHTML = "";
+          return;
+        }
+        var minDose = w * 2, stdLo = w * 3, stdHi = w * 6, highDose = w * 9;
+        var cups = function (mg) { return fmtNum(mg / 95, 1); };
+        cafOut.textContent = fmtNum(stdLo, 0) + "~" + fmtNum(stdHi, 0);
+        cafList.innerHTML =
+          "<li><span>최소 유효량 · 2 mg/kg</span><b>" + fmtNum(minDose, 0) + " mg · " + cups(minDose) + "잔</b></li>" +
+          "<li><span>표준 범위 · 3~6 mg/kg</span><b>" + fmtNum(stdLo, 0) + "~" + fmtNum(stdHi, 0) + " mg · " + cups(stdLo) + "~" + cups(stdHi) + "잔</b></li>" +
+          "<li><span>상한 주의 · 9 mg/kg</span><b>" + fmtNum(highDose, 0) + " mg · " + cups(highDose) + "잔</b></li>" +
+          "<li><span>권장 타이밍</span><b>운동 60분 전</b></li>";
+      };
+      cafW.addEventListener("input", calcCaf);
+      calcCaf();
     }
   }
 

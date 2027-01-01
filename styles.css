@@ -144,6 +144,13 @@ mark { background: linear-gradient(transparent 58%, var(--yellow) 58%); color: i
 }
 .hero .br-wide { display: none; }
 .lead { font-size: clamp(1rem, 1.4vw, 1.12rem); color: var(--ink-2); max-width: 34em; }
+.hero-stats { list-style: none; display: flex; flex-wrap: wrap; gap: 8px; margin: 18px 0 0; }
+.hero-stats li {
+  display: inline-flex; align-items: baseline; gap: 6px; background: var(--surface);
+  border: 1.5px solid var(--line-strong); border-radius: 999px; padding: 6px 12px;
+}
+.hero-stats strong { font-size: 1.02rem; font-weight: 800; color: var(--coral-deep); font-variant-numeric: tabular-nums; }
+.hero-stats span { font-size: .78rem; font-weight: 700; color: var(--muted); }
 
 .hero-visual {
   grid-area: visual; margin: 0; position: relative;
@@ -240,6 +247,8 @@ mark { background: linear-gradient(transparent 58%, var(--yellow) 58%); color: i
 .badge-scheduled { background: var(--surface); color: var(--pink-ink); border: 1.5px dashed var(--pink); }
 
 /* 툴바 */
+.filter-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 10px; }
+.filter-label { font-size: .76rem; font-weight: 800; color: var(--muted); letter-spacing: .04em; padding: 0 2px; white-space: nowrap; }
 .toolbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 10px; }
 .chips { display: flex; flex-wrap: wrap; gap: 8px; }
 .chip {
@@ -252,6 +261,9 @@ mark { background: linear-gradient(transparent 58%, var(--yellow) 58%); color: i
 .chip:hover { border-color: var(--ink); }
 .chip[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: #fff7ea; }
 .chip[aria-pressed="true"] .chip-count { color: var(--yellow); }
+.chip-format { border-style: dashed; padding: 7px 13px; font-size: .86rem; }
+.chip-format[aria-pressed="true"] { border-style: solid; background: var(--coral-deep); border-color: var(--ink); color: #fff; }
+.chip-format[aria-pressed="true"] .chip-count { color: #fff7ea; }
 .toolbar-right { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
 .search-box {
   display: flex; align-items: center; gap: 6px; background: var(--surface); border: 1.5px solid var(--line-strong);
@@ -264,6 +276,13 @@ mark { background: linear-gradient(transparent 58%, var(--yellow) 58%); color: i
   font-size: .92rem; font-weight: 600;
 }
 .search-box input::placeholder { color: #94867a; font-weight: 500; }
+.search-clear {
+  flex: none; width: 24px; height: 24px; padding: 0; border: 0; border-radius: 50%;
+  background: var(--line); color: var(--ink); font-size: .92rem; font-weight: 800; line-height: 1;
+  display: grid; place-items: center; cursor: pointer;
+}
+.search-clear:hover { background: var(--ink); color: #fff; }
+.search-clear[hidden] { display: none; }
 .sort-box select {
   height: 42px; border-radius: 999px; border: 1.5px solid var(--line-strong); background: var(--surface);
   padding: 0 14px; font-weight: 700; font-size: .9rem; cursor: pointer; max-width: 100%;
@@ -289,6 +308,7 @@ mark { background: linear-gradient(transparent 58%, var(--yellow) 58%); color: i
 .card-cat span { color: var(--muted); font-weight: 600; }
 .card-title { font-size: 1.1rem; line-height: 1.35; letter-spacing: -.025em; }
 .card-dek { font-size: .9rem; color: var(--ink-2); display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+.card-title mark, .card-dek mark { background: linear-gradient(transparent 48%, var(--yellow) 48%); color: inherit; padding: 0 .08em; }
 .card-meta { margin-top: auto; padding-top: 10px; border-top: 1px dashed var(--line); font-size: .78rem; color: var(--muted); font-weight: 600; display: flex; justify-content: space-between; gap: 8px; }
 
 .empty-state {
@@ -298,7 +318,7 @@ mark { background: linear-gradient(transparent 58%, var(--yellow) 58%); color: i
 .empty-state p + p { margin-top: 6px; }
 
 /* ───────────── CALCULATORS ───────────── */
-.calc-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; align-items: start; }
+.calc-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; align-items: start; }
 .calc-card {
   background: var(--surface); border: 1.5px solid var(--line-strong); border-radius: var(--radius);
   padding: 20px 18px; box-shadow: var(--shadow-card); min-width: 0;
@@ -327,7 +347,7 @@ mark { background: linear-gradient(transparent 58%, var(--yellow) 58%); color: i
 .calc-big { font-size: clamp(1.7rem, 3vw, 2.1rem); font-weight: 800; letter-spacing: -.03em; line-height: 1.15; color: var(--ink); }
 .calc-big small { font-size: .9rem; font-weight: 700; color: var(--muted); margin-left: 4px; letter-spacing: 0; }
 .calc-list { list-style: none; margin-top: 12px; display: grid; gap: 6px; font-size: .88rem; }
-.calc-list li { display: flex; justify-content: space-between; gap: 10px; background: var(--surface-2); border: 1px solid var(--line); border-radius: 10px; padding: 7px 10px; font-weight: 600; }
+.calc-list li { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 10px; background: var(--surface-2); border: 1px solid var(--line); border-radius: 10px; padding: 7px 10px; font-weight: 600; }
 .calc-list li b { font-weight: 800; white-space: nowrap; }
 .calc-note { margin-top: 12px; font-size: .8rem; color: var(--muted); line-height: 1.55; }
 .table-wrap { margin-top: 12px; overflow-x: auto; border: 1px solid var(--line); border-radius: 12px; }
@@ -465,8 +485,6 @@ body.modal-open { overflow: hidden; }
 /* ───────────── RESPONSIVE ───────────── */
 @media (max-width: 1020px) {
   .card-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .calc-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .calc-card:first-child { grid-column: 1 / -1; }
 }
 @media (max-width: 860px) {
   .hero-grid {
@@ -486,7 +504,6 @@ body.modal-open { overflow: hidden; }
   .section { padding: 42px 0; }
   .card-grid { grid-template-columns: minmax(0, 1fr); gap: 16px; }
   .calc-grid { grid-template-columns: minmax(0, 1fr); }
-  .calc-card:first-child { grid-column: auto; }
   .toolbar { align-items: stretch; }
   .toolbar-right { width: 100%; }
   .search-box { flex: 1 1 180px; }

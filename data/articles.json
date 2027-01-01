@@ -167,6 +167,46 @@
         }
       ],
       "explain": "Vispute et al. (2011)에서 성인 24명이 6주간 하루 140회, 총 4,200회를 했지만 복부 피하지방·허리둘레·체지방률은 유의하게 변하지 않았습니다. 달라진 것은 복근 지구력뿐이었습니다."
+    },
+    {
+      "id": "q-caffeine",
+      "articleId": "caffeine",
+      "claim": "카페인은 운동 15분 전에 먹어야 가장 효과적이다?",
+      "options": [
+        {
+          "text": "아니다 — ISSN은 운동 60분 전을 가장 흔한 시점으로 정리했다",
+          "correct": true
+        },
+        {
+          "text": "그렇다 — 15분이면 혈중 카페인 농도가 최고에 도달한다",
+          "correct": false
+        },
+        {
+          "text": "카페인은 타이밍과 관계없이 효과가 같다",
+          "correct": false
+        }
+      ],
+      "explain": "Guest et al. (2021) ISSN 입장문: 가장 흔히 쓰는 시점은 운동 60분 전이고, 섭취 60분 뒤 혈중 카페인이 최고 수준에 가깝습니다. 표준 용량은 3~6 mg/kg이며 카페인 껌처럼 빠른 형태는 대기 시간이 더 짧을 수 있습니다."
+    },
+    {
+      "id": "q-sauna",
+      "articleId": "pilot-c",
+      "claim": "땀복을 입고 흘린 땀은 지방을 실어 나른다?",
+      "options": [
+        {
+          "text": "아니다 — 땀은 물과 소금이고, 산화된 지방의 주 배출구는 폐다",
+          "correct": true
+        },
+        {
+          "text": "그렇다 — 땀 1 L에 지방 1 kg이 섞여 나온다",
+          "correct": false
+        },
+        {
+          "text": "그렇다 — 땀복을 입으면 에너지 소비가 수백 kcal 늘어난다",
+          "correct": false
+        }
+      ],
+      "explain": "땀복 착용 시 땀은 0.56→0.89 L/h로 늘지만 심부 체온(+1.3→+1.7 °C/h)·심박(151→155 bpm) 부담도 함께 오릅니다 (Willmott 2018). HIIT 에너지 소비 차이는 약 +23 kcal (Matthews 2022). 지방 10 kg이 산화되면 8.4 kg은 숨(CO₂), 1.6 kg은 물로 나가며 주 배출구는 폐입니다 (Meerman & Brown 2014)."
     }
   ],
   "articles": [
@@ -180,6 +220,10 @@
       "date": "2026-12-30",
       "status": "published",
       "series": "EP 01 · LF 01",
+      "formats": [
+        "shorts",
+        "longform"
+      ],
       "paperCount": 3,
       "cover": "assets/img/covers/cwi.webp",
       "tags": [
@@ -300,6 +344,9 @@
       "date": "2026-12-31",
       "status": "published",
       "series": "EP 02",
+      "formats": [
+        "shorts"
+      ],
       "paperCount": 2,
       "cover": "assets/img/covers/creatine.webp",
       "tags": [
@@ -383,6 +430,9 @@
       "date": "2026-12-31",
       "status": "published",
       "series": "EP 03",
+      "formats": [
+        "shorts"
+      ],
       "paperCount": 2,
       "cover": "assets/img/covers/cardio-interference.webp",
       "tags": [
@@ -472,6 +522,9 @@
       "date": "2026-12-31",
       "status": "published",
       "series": "EP 04",
+      "formats": [
+        "shorts"
+      ],
       "paperCount": 1,
       "cover": "assets/img/covers/static-stretch.webp",
       "tags": [
@@ -561,6 +614,9 @@
       "date": "2026-12-31",
       "status": "published",
       "series": "EP 05",
+      "formats": [
+        "shorts"
+      ],
       "paperCount": 2,
       "cover": "assets/img/covers/lengthened-partials.webp",
       "tags": [
@@ -658,6 +714,9 @@
       "date": "2026-12-31",
       "status": "published",
       "series": "EP 06",
+      "formats": [
+        "shorts"
+      ],
       "paperCount": 4,
       "cover": "assets/img/covers/rest-interval.webp",
       "tags": [
@@ -785,6 +844,9 @@
       "date": "2026-12-31",
       "status": "published",
       "series": "LF 02",
+      "formats": [
+        "longform"
+      ],
       "paperCount": 4,
       "cover": "assets/img/covers/protein-30g.webp",
       "tags": [
@@ -888,6 +950,9 @@
       "date": "2026-12-31",
       "status": "published",
       "series": "LF 03",
+      "formats": [
+        "longform"
+      ],
       "paperCount": 8,
       "cover": "assets/img/covers/rir-failure.webp",
       "tags": [
@@ -1023,6 +1088,10 @@
         {
           "platform": "Instagram 카드뉴스",
           "url": "https://www.instagram.com/p/DhnLyNjkRXO/"
+        },
+        {
+          "platform": "YouTube 게시물",
+          "url": "https://www.youtube.com/post/Ugkx0yV-l2NL-fxgktUCKkVrM-DFlrAYoc68"
         }
       ]
     },
@@ -1036,6 +1105,9 @@
       "date": "2026-12-31",
       "status": "published",
       "series": "LF 04",
+      "formats": [
+        "longform"
+      ],
       "paperCount": 11,
       "cover": "assets/img/covers/squat-knee.webp",
       "tags": [
@@ -1171,6 +1243,722 @@
         {
           "platform": "Instagram 카드뉴스",
           "url": "https://www.instagram.com/p/Dhnr3hREVr3/"
+        },
+        {
+          "platform": "YouTube 게시물",
+          "url": "https://www.youtube.com/post/UgkxfHXJwbzBY4P6dSB_uw95E8i47aSrWBsP"
+        }
+      ]
+    },
+    {
+      "id": "pilot-e",
+      "category": "technique",
+      "verdict": "reversal",
+      "verdictNote": "30초 휴식은 부족 — 3분 휴식이 1RM·근두께에 유리, 90초 초과의 추가 이득은 뚜렷하지 않음",
+      "title": "세트 사이 휴식, 30초? 3분? 정답은 3분입니다",
+      "dek": "3초 퀴즈로 푸는 휴식 시간 — 숙련자 21명 8주 · 60초 vs 180초 10주 · 9편 메타분석",
+      "date": "2027-01-01",
+      "status": "published",
+      "series": "PILOT E · 3초 퀴즈",
+      "formats": [
+        "quiz"
+      ],
+      "paperCount": 3,
+      "cover": "assets/img/covers/pilot-e.webp",
+      "tags": [
+        "세트 사이 휴식",
+        "휴식 시간",
+        "3초 퀴즈",
+        "30초 vs 3분",
+        "근비대",
+        "메타분석"
+      ],
+      "conclusions": [
+        "숙련 남성 21명을 8주간 1분·3분 휴식으로 나눈 무작위 시험에서 3분 쪽은 스쿼트·벤치 1RM과 허벅지 앞쪽 근두께가 유의하게 더 증가했다 (Schoenfeld 2016).",
+        "60초 vs 180초 10주 연구에서는 허벅지 단면적이 6.8% vs 13.1%, 세트 평균 반복은 9.8회 vs 16.1회였다 (Longo 2022).",
+        "무작위 연구 9편 메타분석은 60초 초과 휴식이 근비대에 소폭 유리하다고 봤지만, 90초를 넘는 추가 이득은 뚜렷하지 않았다 (Singer 2024)."
+      ],
+      "bars": [
+        {
+          "title": "60초 vs 180초 10주 비교 — 허벅지 단면적 변화 (%)",
+          "unit": "%",
+          "note": "Longo et al. (2022) · J Strength Cond Res 36(6):1554-1559 (Singer 2024 리뷰 수록) · 세트 평균 반복 9.8회 vs 16.1회",
+          "items": [
+            {
+              "label": "60초 휴식",
+              "value": 6.8,
+              "display": "+6.8%",
+              "tone": "muted"
+            },
+            {
+              "label": "180초 휴식",
+              "value": 13.1,
+              "display": "+13.1%",
+              "tone": "coral"
+            }
+          ]
+        },
+        {
+          "title": "휴식 구간대별 근성장 효과 크기",
+          "unit": "ES",
+          "note": "Singer et al. (2024) · Front Sports Act Living 6:1429789 · 무작위 연구 9편·측정 19개·기간 5~10주",
+          "items": [
+            {
+              "label": "60초 이하",
+              "value": 0.47,
+              "display": "0.47",
+              "tone": "muted"
+            },
+            {
+              "label": "61~119초",
+              "value": 0.65,
+              "display": "0.65",
+              "tone": "coral"
+            },
+            {
+              "label": "120~179초",
+              "value": 0.55,
+              "display": "0.55",
+              "tone": "ink"
+            },
+            {
+              "label": "180초 이상",
+              "value": 0.5,
+              "display": "0.50",
+              "tone": "ink"
+            }
+          ]
+        }
+      ],
+      "limits": [
+        "9편 중 6편이 비훈련자 — 훈련자 하위분석은 데이터가 부족",
+        "기간이 5~10주로 짧아 장기 근거는 부족",
+        "전신 체성분 (DXA·BIA 등) 측정 3편은 간접 지표",
+        "Singer 2024 방법 품질 (SMART-LD) 평균 15/20점 (좋음 4·보통 4·나쁨 1)"
+      ],
+      "checklist": [
+        "30초 휴식은 세트 수행을 떨어뜨린다 — 최소 60초는 쉬기",
+        "기본값은 90초~2분으로 잡기",
+        "스쿼트·벤치 같은 복합 운동은 2~3분 쉬기",
+        "휴식이 길어져도 총 세트 수·중량·반복수는 그대로 챙기기",
+        "휴대폰 타이머로 휴식을 고정해 세트마다 같은 조건 만들기"
+      ],
+      "papers": [
+        {
+          "cite": "Schoenfeld et al. (2016)",
+          "journal": "Journal of Strength and Conditioning Research 30(7):1805-1812",
+          "id": "PMID 26605807",
+          "url": "https://pubmed.ncbi.nlm.nih.gov/26605807/"
+        },
+        {
+          "cite": "Longo et al. (2022)",
+          "journal": "Journal of Strength and Conditioning Research 36(6):1554-1559",
+          "id": "Singer 2024 리뷰 수록",
+          "url": ""
+        },
+        {
+          "cite": "Singer et al. (2024)",
+          "journal": "Frontiers in Sports and Active Living 6:1429789",
+          "id": "PMID 39205815 · PMC11349676",
+          "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC11349676/"
+        }
+      ],
+      "links": [
+        {
+          "platform": "YouTube 쇼츠",
+          "url": "https://www.youtube.com/shorts/w7e4W4QVWV8"
+        }
+      ]
+    },
+    {
+      "id": "pilot-b",
+      "category": "technique",
+      "verdict": "reversal",
+      "verdictNote": "벤치 12분 점거도, 휴식 30초도 오답 — 휴식은 90초~2분, 복합 운동은 2분 이상",
+      "title": "벤치 12분 점거 vs 세트 간 30초, 둘 다 오답",
+      "dek": "헬스장 오답 상황극 1인 2역 — 휴식은 세트가 끝난 뒤에 세는 90초~2분",
+      "date": "2027-01-01",
+      "status": "published",
+      "series": "PILOT B · 상황극",
+      "formats": [
+        "skit"
+      ],
+      "paperCount": 3,
+      "cover": "assets/img/covers/pilot-b.webp",
+      "tags": [
+        "헬스장 상황극",
+        "벤치 점거",
+        "세트 휴식",
+        "휴식 시간",
+        "근비대",
+        "1인 2역"
+      ],
+      "conclusions": [
+        "숙련 남성 21명 8주 무작위 시험에서 3분 휴식 쪽은 스쿼트·벤치 1RM과 허벅지 앞쪽 근두께가 유의하게 더 증가했다 (Schoenfeld 2016).",
+        "60초 vs 180초 10주 연구에서는 허벅지 단면적이 6.8% vs 13.1%, 세트 평균 반복은 9.8회 vs 16.1회였다 (Longo 2022).",
+        "9편 메타분석은 60초를 넘기면 근비대에 소폭 유리하지만 90초를 넘는 추가 이득은 뚜렷하지 않다고 봤다 (Singer 2024)."
+      ],
+      "bars": [
+        {
+          "title": "60초 vs 180초 10주 비교 — 허벅지 단면적 변화 (%)",
+          "unit": "%",
+          "note": "Longo et al. (2022) · J Strength Cond Res 36(6):1554-1559 (Singer 2024 리뷰 수록) · 세트 평균 반복 9.8회 vs 16.1회",
+          "items": [
+            {
+              "label": "60초 휴식",
+              "value": 6.8,
+              "display": "+6.8%",
+              "tone": "muted"
+            },
+            {
+              "label": "180초 휴식",
+              "value": 13.1,
+              "display": "+13.1%",
+              "tone": "coral"
+            }
+          ]
+        },
+        {
+          "title": "휴식 구간대별 근성장 효과 크기",
+          "unit": "ES",
+          "note": "Singer et al. (2024) · Front Sports Act Living 6:1429789 · 무작위 연구 9편·측정 19개·기간 5~10주",
+          "items": [
+            {
+              "label": "60초 이하",
+              "value": 0.47,
+              "display": "0.47",
+              "tone": "muted"
+            },
+            {
+              "label": "61~119초",
+              "value": 0.65,
+              "display": "0.65",
+              "tone": "coral"
+            },
+            {
+              "label": "120~179초",
+              "value": 0.55,
+              "display": "0.55",
+              "tone": "ink"
+            },
+            {
+              "label": "180초 이상",
+              "value": 0.5,
+              "display": "0.50",
+              "tone": "ink"
+            }
+          ]
+        }
+      ],
+      "limits": [
+        "9편 중 6편이 비훈련자 — 훈련자 하위분석은 데이터가 부족",
+        "기간이 5~10주로 짧아 장기 근거는 부족",
+        "전신 체성분 (DXA·BIA 등) 측정 3편은 간접 지표",
+        "Singer 2024 방법 품질 (SMART-LD) 평균 15/20점 (좋음 4·보통 4·나쁨 1)"
+      ],
+      "checklist": [
+        "휴식은 90초~2분, 스쿼트·벤치는 2분 이상 쉬기",
+        "벤치 위 휴식이 아니라 세트가 끝난 뒤부터 휴식 세기",
+        "벤치를 오래 쓸 때는 남은 세트를 말하고 사이사이 양보하기",
+        "휴식이 길어져도 총 세트 수·중량·반복수는 그대로 챙기기",
+        "휴대폰 타이머로 휴식을 고정해 세트마다 같은 조건 만들기"
+      ],
+      "papers": [
+        {
+          "cite": "Schoenfeld et al. (2016)",
+          "journal": "Journal of Strength and Conditioning Research 30(7):1805-1812",
+          "id": "PMID 26605807",
+          "url": "https://pubmed.ncbi.nlm.nih.gov/26605807/"
+        },
+        {
+          "cite": "Longo et al. (2022)",
+          "journal": "Journal of Strength and Conditioning Research 36(6):1554-1559",
+          "id": "Singer 2024 리뷰 수록",
+          "url": ""
+        },
+        {
+          "cite": "Singer et al. (2024)",
+          "journal": "Frontiers in Sports and Active Living 6:1429789",
+          "id": "PMID 39205815 · PMC11349676",
+          "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC11349676/"
+        }
+      ],
+      "links": [
+        {
+          "platform": "YouTube 쇼츠",
+          "url": "https://www.youtube.com/shorts/EEHbEZ-Y7B0"
+        }
+      ]
+    },
+    {
+      "id": "pilot-c",
+      "category": "nutrition",
+      "verdict": "reversal",
+      "verdictNote": "땀으로 빠지는 건 물과 전해질 — 지방 10kg이 산화되면 8.4kg은 숨(CO₂)으로, 1.6kg은 물로 나간다",
+      "title": "땀복 다이어트, 땀으로 지방이 빠진다? — 법정 '상식 vs 논문' 판결",
+      "dek": "법정 판결형 — 땀복 착용 시 땀 0.56→0.89 L/h, 에너지 소비 차이는 약 +23 kcal",
+      "date": "2027-01-01",
+      "status": "published",
+      "series": "PILOT C · 법정",
+      "formats": [
+        "court"
+      ],
+      "paperCount": 4,
+      "cover": "assets/img/covers/pilot-c.webp",
+      "tags": [
+        "땀복 다이어트",
+        "땀복",
+        "사우나복",
+        "체지방",
+        "지방 산화",
+        "다이어트 상식"
+      ],
+      "conclusions": [
+        "에크린 땀은 대부분 물과 소금(나트륨·염소·칼륨)이다 — 지방(중성지방)은 땀으로 배출되지 않는다 (Baker & Wolfe 2020).",
+        "상반신 땀복을 입고 30분 사이클링하면 땀은 0.56→0.89 L/h로 늘었지만, 심부 체온 상승률도 +1.3→+1.7 °C/h, 최고 심박수도 151→155 bpm으로 올랐다 (Willmott 2018).",
+        "HIIT에서 땀복 착용 시 에너지 소비 차이는 약 +23 kcal — 저자들은 '체중 감량에 도움이 될 양은 아닐 수 있다'고 정리했다 (Matthews 2022). 지방 10 kg이 완전히 산화되면 8.4 kg은 숨(CO₂), 1.6 kg은 물로 빠지고 주 배출구는 폐다 (Meerman & Brown 2014)."
+      ],
+      "bars": [
+        {
+          "title": "상반신 땀복 착용 전 → 후 — 땀 분비량 (L/h)",
+          "unit": "L/h",
+          "note": "Willmott et al. (2018) · Temperature 5(2):162-174 · 훈련된 성인 10명 · 온대 22°C · 30분 사이클링 · 심부 체온 상승 +1.3→+1.7 °C/h · 최고 심박 151→155 bpm",
+          "items": [
+            {
+              "label": "땀복 미착용",
+              "value": 0.56,
+              "display": "0.56 L/h",
+              "tone": "muted"
+            },
+            {
+              "label": "땀복 착용",
+              "value": 0.89,
+              "display": "0.89 L/h",
+              "tone": "coral"
+            }
+          ]
+        },
+        {
+          "title": "땀복 입고 HIIT — 에너지 소비 (kcal)",
+          "unit": "kcal",
+          "note": "Matthews et al. (2022) · J Strength Cond Res 36(9):2427-2433 · 성인 12명 · HIIT 1분×10회 85% PPO · 운동 후 123 vs 113 kcal (p=0.025) · 차이 약 +23 kcal",
+          "items": [
+            {
+              "label": "운동 중 · 미착용",
+              "value": 271,
+              "display": "271 kcal",
+              "tone": "muted"
+            },
+            {
+              "label": "운동 중 · 땀복",
+              "value": 285,
+              "display": "285 kcal",
+              "tone": "coral"
+            },
+            {
+              "label": "운동 후 · 미착용",
+              "value": 113,
+              "display": "113 kcal",
+              "tone": "muted"
+            },
+            {
+              "label": "운동 후 · 땀복",
+              "value": 123,
+              "display": "123 kcal",
+              "tone": "coral"
+            }
+          ]
+        },
+        {
+          "title": "지방 10 kg이 완전히 산화되면 — 배출 경로 (kg)",
+          "unit": "kg",
+          "note": "Meerman & Brown (2014) · BMJ 349:g7257 · 지방 10 kg → CO₂ 8.4 kg(84%) + H₂O 1.6 kg(16%) · 주 배출 기관은 폐",
+          "items": [
+            {
+              "label": "숨 (CO₂)",
+              "value": 8.4,
+              "display": "8.4 kg (84%)",
+              "tone": "coral"
+            },
+            {
+              "label": "물 (H₂O)",
+              "value": 1.6,
+              "display": "1.6 kg (16%)",
+              "tone": "muted"
+            }
+          ]
+        }
+      ],
+      "limits": [
+        "Willmott 2018은 훈련된 성인 10명·30분 사이클링·상반신 땀복만 — 체성분·지방 변화는 측정하지 않았다",
+        "Matthews 2022는 12명·급성 단회 연구 — 장기 체중·체지방 변화는 측정하지 않았다",
+        "땀복 착용 후 60분간 지방 산화가 유의하게 증가(p=0.009)했다는 보고도 있어 '지방 산화가 전혀 안 늘어난다'고 단정하지 않는다",
+        "땀복은 열 적응(heat acclimation) 훈련 자극으로 연구된 바 있다 — 다이어트 도구로는 오답, 열 적응용은 연구 중",
+        "탈수는 운동 수행을 떨어뜨린다 — 어지럼·두통·메스꺼움이 있으면 즉시 운동을 멈추고 수분을 보충하기"
+      ],
+      "checklist": [
+        "땀복으로 줄어든 체중은 물이다 — 수분을 마시면 돌아온다",
+        "지방 감량은 에너지 균형과 총 활동량으로 계산하기",
+        "땀복 입고 운동할 때는 체온·심박 부담이 커진다는 점 기억하기",
+        "열 적응 훈련 용도라면 전문가 지도 아래 짧게, 수분·전해질을 함께 보충하기",
+        "어지럼·두통·메스꺼움이 오면 바로 벗고 그늘에서 수분 보충하기"
+      ],
+      "papers": [
+        {
+          "cite": "Baker & Wolfe (2020)",
+          "journal": "European Journal of Applied Physiology 120(4):719-752",
+          "id": "PMID 32124007 · PMC7125257",
+          "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC7125257/"
+        },
+        {
+          "cite": "Willmott et al. (2018)",
+          "journal": "Temperature (Austin) 5(2):162-174",
+          "id": "PMID 30377634 · PMC6205027",
+          "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6205027/"
+        },
+        {
+          "cite": "Matthews et al. (2022)",
+          "journal": "Journal of Strength and Conditioning Research 36(9):2427-2433",
+          "id": "PMID 33009353",
+          "url": "https://pubmed.ncbi.nlm.nih.gov/33009353/"
+        },
+        {
+          "cite": "Meerman & Brown (2014)",
+          "journal": "BMJ 349:g7257",
+          "id": "PMID 25516540",
+          "url": "https://pubmed.ncbi.nlm.nih.gov/25516540/"
+        }
+      ],
+      "links": [
+        {
+          "platform": "YouTube",
+          "url": "https://www.youtube.com/watch?v=5d9DU1YY-oU"
+        }
+      ]
+    },
+    {
+      "id": "pilot-d",
+      "category": "nutrition",
+      "verdict": "reversal",
+      "verdictNote": "30분 골든타임의 출처를 따라가면 — 총 단백질량 보정 후 효과 크기 0.16 (P=0.18), 가장 강한 예측 변수는 총 단백질량",
+      "title": "단백질 '30분 골든타임'은 어디서 왔나 — 가설→실험→메타분석",
+      "dek": "에디토리얼 콜라주 다큐 — 2001년 노인 남성 13명에서 2013년 23편 525명까지",
+      "date": "2027-01-01",
+      "status": "published",
+      "series": "PILOT D · 다큐",
+      "formats": [
+        "docu"
+      ],
+      "paperCount": 10,
+      "cover": "assets/img/covers/pilot-d.webp",
+      "tags": [
+        "단백질 타이밍",
+        "골든타임",
+        "기회의 창",
+        "단백질",
+        "근비대",
+        "운동 영양"
+      ],
+      "conclusions": [
+        "2001년 노인 남성 13명 연구에서 운동 직후 10 g 군의 대퇴사두근 단면적은 54.6→58.3 cm²로 늘었지만 2시간 뒤 군은 유의한 증가가 없었다 — 30분 창의 출발점이다 (Esmarck 2001).",
+        "단백질량을 맞춘 장기 시험들은 운동 직전·직후 차이를 못 냈다 — 경험자 21명 10주 직전 25 g vs 직후 25 g 모두 P>0.05 (Schoenfeld 2017), 남성 33명 10주도 차이 없음 (Hoffman 2009).",
+        "23편 525명 메타분석에서 단순 통합 효과 크기 0.24(P=0.02)가 총 단백질량 보정 후 0.16(P=0.18)으로 줄었다 — 가장 강한 예측 변수는 총 단백질량(P=0.004)이었다 (Schoenfeld 2013)."
+      ],
+      "bars": [
+        {
+          "title": "단백질 타이밍 효과 크기 — 총 단백질량 보정 전 vs 후",
+          "unit": "ES",
+          "note": "Schoenfeld et al. (2013) · J Int Soc Sports Nutr 10:53 · 근비대 23편·525명 · 보정 후 P=0.18 (유의하지 않음)",
+          "items": [
+            {
+              "label": "단순 통합 (P=0.02)",
+              "value": 0.24,
+              "display": "0.24",
+              "tone": "ink"
+            },
+            {
+              "label": "총 단백질량 보정 (P=0.18)",
+              "value": 0.16,
+              "display": "0.16",
+              "tone": "coral"
+            }
+          ]
+        },
+        {
+          "title": "10주 시험 — 운동 직전 vs 직후 25 g, 1RM 변화 (%)",
+          "unit": "%",
+          "note": "Schoenfeld et al. (2017) · PeerJ 5:e2825 · 경험자 21명 · 모든 측정에서 군 간 차이 없음 (P>0.05)",
+          "items": [
+            {
+              "label": "스쿼트 1RM · 직전",
+              "value": 3.7,
+              "display": "+3.7%",
+              "tone": "muted"
+            },
+            {
+              "label": "스쿼트 1RM · 직후",
+              "value": 4.9,
+              "display": "+4.9%",
+              "tone": "ink"
+            },
+            {
+              "label": "벤치 1RM · 직전",
+              "value": 2.4,
+              "display": "+2.4%",
+              "tone": "muted"
+            },
+            {
+              "label": "벤치 1RM · 직후",
+              "value": 3.3,
+              "display": "+3.3%",
+              "tone": "ink"
+            }
+          ]
+        }
+      ],
+      "limits": [
+        "30분 창의 근거로 인용되는 초기 연구들은 표본이 작다 (Esmarck 2001 노인 남성 13명)",
+        "Cribb & Hayes 2006 보충제에는 웨이 40 g과 함께 포도당 43 g·크레아틴 7 g이 섞여 단백질 타이밍만 분리할 수 없다",
+        "Schoenfeld 2017 참가자들은 의도와 달리 열량 적자 상태였다",
+        "메타분석은 '타이밍 효과가 0'을 증명한 것이 아니라, 총량을 넘는 이득이 확인되지 않았다는 뜻",
+        "운동 직후 30분을 놓쳐도 근육이 단백질에 민감해지는 시간은 최소 24시간까지 이어진다 (Burd 2011)"
+      ],
+      "checklist": [
+        "하루 1.6~2.0 g/kg 먼저 맞추기",
+        "한 끼 20~40 g으로 나누기",
+        "3~4시간 간격으로 먹기 — 큰 혼합식은 5~6시간까지 허용",
+        "운동 직후 30분 안에 못 먹어도 불안해하지 않기",
+        "운동 전후 3~4시간 안에 단백질 식사가 들어가면 충분"
+      ],
+      "papers": [
+        {
+          "cite": "Esmarck et al. (2001)",
+          "journal": "Journal of Physiology 535(Pt 1):301-311",
+          "id": "PMID 11507179",
+          "url": "https://pubmed.ncbi.nlm.nih.gov/11507179/"
+        },
+        {
+          "cite": "Cribb & Hayes (2006)",
+          "journal": "Medicine & Science in Sports & Exercise 38(11):1918-1925",
+          "id": "PMID 17095924",
+          "url": "https://pubmed.ncbi.nlm.nih.gov/17095924/"
+        },
+        {
+          "cite": "Schoenfeld et al. (2017)",
+          "journal": "PeerJ 5:e2825",
+          "id": "PMID 28070459",
+          "url": "https://pubmed.ncbi.nlm.nih.gov/28070459/"
+        },
+        {
+          "cite": "Hoffman et al. (2009)",
+          "journal": "International Journal of Sport Nutrition and Exercise Metabolism 19(2):172-185",
+          "id": "PMID 19478342",
+          "url": "https://pubmed.ncbi.nlm.nih.gov/19478342/"
+        },
+        {
+          "cite": "Burd et al. (2011)",
+          "journal": "Journal of Nutrition 141(4):568-573",
+          "id": "PMID 21289204",
+          "url": "https://pubmed.ncbi.nlm.nih.gov/21289204/"
+        },
+        {
+          "cite": "Schoenfeld, Aragon & Krieger (2013)",
+          "journal": "Journal of the International Society of Sports Nutrition 10:53",
+          "id": "PMID 24299050",
+          "url": "https://pubmed.ncbi.nlm.nih.gov/24299050/"
+        },
+        {
+          "cite": "Wirth et al. (2020)",
+          "journal": "Journal of Nutrition 150(6):1443-1460",
+          "id": "PMID 32232404",
+          "url": "https://pubmed.ncbi.nlm.nih.gov/32232404/"
+        },
+        {
+          "cite": "Morton et al. (2018)",
+          "journal": "British Journal of Sports Medicine 52(6):376-384",
+          "id": "PMID 28698222",
+          "url": "https://pubmed.ncbi.nlm.nih.gov/28698222/"
+        },
+        {
+          "cite": "Kerksick et al. (2018)",
+          "journal": "Journal of the International Society of Sports Nutrition 15:38",
+          "id": "PMID 30068354",
+          "url": "https://pubmed.ncbi.nlm.nih.gov/30068354/"
+        },
+        {
+          "cite": "Aragon & Schoenfeld (2013)",
+          "journal": "Journal of the International Society of Sports Nutrition 10:5",
+          "id": "PMID 23360586",
+          "url": "https://pubmed.ncbi.nlm.nih.gov/23360586/"
+        }
+      ],
+      "links": [
+        {
+          "platform": "YouTube",
+          "url": "https://www.youtube.com/watch?v=vbTbWsQCygs"
+        }
+      ]
+    },
+    {
+      "id": "caffeine",
+      "category": "nutrition",
+      "verdict": "partial",
+      "verdictNote": "카페인은 근력·근지구력에 효과 — 단 3~6 mg/kg · 운동 60분 전이 표준이고 9 mg/kg은 부작용 15~62%로 이득이 없다",
+      "title": "카페인은 운동 60분 전? 15분 vs 60분, 3~6 mg/kg의 진실",
+      "dek": "ISSN 입장문 + 메타분석 3편 — 60분 전 3~6 mg/kg, 최소 유효량 2 mg/kg, 9 mg/kg은 부작용만",
+      "date": "2027-01-01",
+      "status": "scheduled",
+      "scheduledFor": "2027-01-02 17:25 KST",
+      "series": "EP 07",
+      "formats": [
+        "shorts"
+      ],
+      "paperCount": 5,
+      "cover": "assets/img/covers/caffeine.webp",
+      "tags": [
+        "카페인",
+        "프리워크아웃",
+        "카페인 타이밍",
+        "근력",
+        "근지구력",
+        "1RM",
+        "커피"
+      ],
+      "conclusions": [
+        "ISSN 2021 입장문은 카페인을 체중 1 kg당 3~6 mg, 운동 60분 전에 먹는 것이 가장 흔한 방식이라고 정리했다 — 섭취 60분 뒤 혈중 카페인이 최고 수준에 가깝다 (Guest 2021).",
+        "1RM 근력 메타분석 10편(149명)에서 효과 크기 SMD 0.20, 수직 점프 파워 10편(145명) 0.17 — 상체 0.21은 유의, 하체 0.15는 유의하지 않았다 (Grgic 2018).",
+        "0.9~2 mg/kg 저용량도 근력 0.17·근지구력 0.21·평균 속도 0.56의 효과를 냈다 (Grgic 2022). 반대로 9 mg/kg은 부작용 빈도가 15~62%로 급증해 추가 이득 없이 위험만 키운다 (Pallarés 2013)."
+      ],
+      "bars": [
+        {
+          "title": "카페인 근력·파워 효과 크기 (SMD) — Grgic 2018 메타분석",
+          "unit": "SMD",
+          "note": "Grgic et al. (2018) · J Int Soc Sports Nutr 15:11 · PMC5839013 · 근력 10편 149명 · 점프 파워 10편 145명 · 커피 제외, 캡슐·액상·겔 기준",
+          "items": [
+            {
+              "label": "상체 근력 (p=0.026)",
+              "value": 0.21,
+              "display": "0.21",
+              "tone": "coral"
+            },
+            {
+              "label": "1RM 근력 전체 (p=0.023)",
+              "value": 0.2,
+              "display": "0.20",
+              "tone": "ink"
+            },
+            {
+              "label": "수직 점프 파워 (p=0.047)",
+              "value": 0.17,
+              "display": "0.17",
+              "tone": "ink"
+            },
+            {
+              "label": "하체 근력 (p=0.147, 유의 X)",
+              "value": 0.15,
+              "display": "0.15",
+              "tone": "muted"
+            }
+          ]
+        },
+        {
+          "title": "70 kg 기준 카페인 용량 환산 (mg)",
+          "unit": "mg",
+          "note": "Guest 2021 ISSN · Grgic 2022 · Pallarés 2013 · 아메리카노 1잔(8 fl oz·237 mL) 약 95 mg 기준 · 9 mg/kg은 부작용 15~62%",
+          "items": [
+            {
+              "label": "최소 유효량 · 2 mg/kg",
+              "value": 140,
+              "display": "140 mg · 1.5잔",
+              "tone": "muted"
+            },
+            {
+              "label": "표준 하한 · 3 mg/kg",
+              "value": 210,
+              "display": "210 mg · 2.2잔",
+              "tone": "coral"
+            },
+            {
+              "label": "표준 상한 · 6 mg/kg",
+              "value": 420,
+              "display": "420 mg · 4.4잔",
+              "tone": "coral"
+            },
+            {
+              "label": "상한 주의 · 9 mg/kg",
+              "value": 630,
+              "display": "630 mg · 6.6잔",
+              "tone": "muted"
+            }
+          ]
+        }
+      ],
+      "limits": [
+        "Grgic 2018은 청소년·청년(18~39세)만 대상이고, 하체 근력은 유의하지 않았다",
+        "Grgic 2018 메타분석은 커피를 제외했다 — 캡슐·액상·겔 기준",
+        "Grgic 2022 저용량 메타분석은 초록에서 확인한 수치다",
+        "커피 1잔의 카페인은 원두·추출 방식에 따라 달라진다 — 늦은 저녁 운동이면 수면 방해·불안감에 주의",
+        "개인차(유전·습관적 섭취량)가 크다 — ISSN 입장문도 이를 명시한다"
+      ],
+      "checklist": [
+        "체중 1 kg당 3~6 mg을 운동 60분 전에 먹기 — 70 kg이면 210~420 mg",
+        "아메리카노 1잔(237 mL)을 약 95 mg으로 보고 2~4잔 환산하기",
+        "첫 시도는 낮은 양부터 — 2 mg/kg(커피 1~2잔 분량)로도 효과",
+        "9 mg/kg 같은 고용량은 피하기 — 부작용 빈도 15~62%",
+        "늦은 저녁 운동이면 양을 줄이거나 빼기 — 수면 방해·불안감 주의"
+      ],
+      "papers": [
+        {
+          "cite": "Guest et al. (2021)",
+          "journal": "Journal of the International Society of Sports Nutrition 18(1):1",
+          "id": "PMID 33388079 · PMC7777221",
+          "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC7777221/"
+        },
+        {
+          "cite": "Grgic et al. (2018)",
+          "journal": "Journal of the International Society of Sports Nutrition 15:11",
+          "id": "PMID 29527137 · PMC5839013",
+          "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC5839013/"
+        },
+        {
+          "cite": "Grgic (2022)",
+          "journal": "Nutrition 97:111604",
+          "id": "PMID 35203046",
+          "url": "https://pubmed.ncbi.nlm.nih.gov/35203046/"
+        },
+        {
+          "cite": "Pallarés et al. (2013)",
+          "journal": "Medicine & Science in Sports & Exercise 45(11):2184-2192",
+          "id": "PMID 23669879",
+          "url": "https://pubmed.ncbi.nlm.nih.gov/23669879/"
+        },
+        {
+          "cite": "Grgic et al. (2020)",
+          "journal": "British Journal of Sports Medicine 54(11):681-688",
+          "id": "PMID 30926628",
+          "url": "https://pubmed.ncbi.nlm.nih.gov/30926628/"
+        }
+      ],
+      "links": [
+        {
+          "platform": "YouTube 쇼츠",
+          "url": "",
+          "status": "공개 예정"
+        },
+        {
+          "platform": "Instagram 릴스",
+          "url": "",
+          "status": "공개 예정"
+        },
+        {
+          "platform": "Instagram 카드뉴스",
+          "url": "",
+          "status": "공개 예정"
+        },
+        {
+          "platform": "YouTube 게시물",
+          "url": "",
+          "status": "공개 예정"
         }
       ]
     },
@@ -1184,6 +1972,9 @@
       "date": "2027-01-01",
       "status": "published",
       "series": "LF 05",
+      "formats": [
+        "longform"
+      ],
       "paperCount": 16,
       "cover": "assets/img/covers/fasted-cardio.webp",
       "tags": [
@@ -1329,6 +2120,10 @@
         {
           "platform": "Instagram 카드뉴스",
           "url": "https://www.instagram.com/p/Dhn0oIgG-HT/"
+        },
+        {
+          "platform": "YouTube 게시물",
+          "url": "https://www.youtube.com/post/UgkxagoDGLcPzB8BmTHRw_FUc8Fe8SsG0S9y"
         }
       ]
     },
@@ -1342,6 +2137,9 @@
       "date": "2027-01-01",
       "status": "published",
       "series": "LF 06",
+      "formats": [
+        "longform"
+      ],
       "paperCount": 10,
       "cover": "assets/img/covers/spot-reduction.webp",
       "tags": [
@@ -1444,6 +2242,10 @@
         {
           "platform": "Instagram 카드뉴스",
           "url": "https://www.instagram.com/p/Dhn3BD6G973/"
+        },
+        {
+          "platform": "YouTube 게시물",
+          "url": "https://www.youtube.com/post/Ugkxraaq7-ByvzbNNr5Hs3Fac9ht2r08oD9w"
         }
       ]
     },
@@ -1455,8 +2257,11 @@
       "title": "운동 후 30분 안에 단백질? '기회의 창' 진짜일까",
       "dek": "논문 23편·525명 메타분석 — 하루 1.4~2.0 g/kg, 한 끼 20~40 g, 3~4시간 간격이 실전 공식",
       "date": "2027-01-01",
-      "status": "scheduled",
+      "status": "published",
       "series": "LF 07",
+      "formats": [
+        "longform"
+      ],
       "paperCount": 18,
       "cover": "assets/img/covers/protein-timing.webp",
       "tags": [
@@ -1546,13 +2351,23 @@
       "links": [
         {
           "platform": "YouTube 롱폼",
-          "url": "",
-          "status": "공개 예정"
+          "url": "https://www.youtube.com/watch?v=ou0Oh_5lhj0"
+        },
+        {
+          "platform": "YouTube 쇼츠",
+          "url": "https://www.youtube.com/shorts/1j2cMs1CrxY"
         },
         {
           "platform": "Instagram 릴스",
-          "url": "",
-          "status": "공개 예정"
+          "url": "https://www.instagram.com/reel/DhpXlY0AgEU/"
+        },
+        {
+          "platform": "Instagram 카드뉴스",
+          "url": "https://www.instagram.com/p/DhpYU4wkRO-/"
+        },
+        {
+          "platform": "YouTube 게시물",
+          "url": "https://www.youtube.com/post/UgkxrQiuuvLdVj_h5Dx_is3nrN3WGFr0z_0s"
         }
       ]
     },
@@ -1564,8 +2379,11 @@
       "title": "근육통 없으면 운동 망한 걸까? 뻐근함과 근성장",
       "dek": "논문 15편 팩트체크 — 평가는 통증이 아니라 기록으로",
       "date": "2027-01-01",
-      "status": "scheduled",
+      "status": "published",
       "series": "LF 08",
+      "formats": [
+        "longform"
+      ],
       "paperCount": 15,
       "cover": "assets/img/covers/doms.webp",
       "tags": [
@@ -1680,13 +2498,26 @@
       "links": [
         {
           "platform": "YouTube 롱폼",
-          "url": "",
-          "status": "공개 예정"
+          "url": "https://www.youtube.com/watch?v=yfx-6oeomyk"
+        },
+        {
+          "platform": "YouTube 쇼츠",
+          "url": "https://www.youtube.com/shorts/1TM4HQKQS48"
         },
         {
           "platform": "Instagram 릴스",
           "url": "",
-          "status": "공개 예정"
+          "status": "공개 준비 중"
+        },
+        {
+          "platform": "Instagram 카드뉴스",
+          "url": "",
+          "status": "공개 준비 중"
+        },
+        {
+          "platform": "YouTube 게시물",
+          "url": "",
+          "status": "공개 준비 중"
         }
       ]
     },
@@ -1698,8 +2529,11 @@
       "title": "가벼운 무게 30번도 근육은 똑같이 큰다?",
       "dek": "28편 네트워크 메타분석에서 근비대는 부하 간 차이 없음 — 단 20% 1RM은 차선",
       "date": "2027-01-01",
-      "status": "scheduled",
+      "status": "published",
       "series": "LF 09",
+      "formats": [
+        "longform"
+      ],
       "paperCount": 15,
       "cover": "assets/img/covers/load-reps.webp",
       "tags": [
@@ -1809,13 +2643,26 @@
       "links": [
         {
           "platform": "YouTube 롱폼",
-          "url": "",
-          "status": "공개 예정"
+          "url": "https://www.youtube.com/watch?v=ez7nvl1QRvU"
+        },
+        {
+          "platform": "YouTube 쇼츠",
+          "url": "https://www.youtube.com/shorts/cdlmo6mZfzo"
         },
         {
           "platform": "Instagram 릴스",
           "url": "",
-          "status": "공개 예정"
+          "status": "공개 준비 중"
+        },
+        {
+          "platform": "Instagram 카드뉴스",
+          "url": "",
+          "status": "공개 준비 중"
+        },
+        {
+          "platform": "YouTube 게시물",
+          "url": "",
+          "status": "공개 준비 중"
         }
       ]
     }
