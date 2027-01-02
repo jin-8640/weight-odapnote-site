@@ -77,6 +77,8 @@
     }
     return v.toLocaleString("ko-KR");
   }
+  function kgText(v) { return fmtNum(v, v % 1 === 0 ? 0 : 1); }
+  function round25(v) { return Math.round(v / 2.5) * 2.5; }
 
   /* ───────────────────────── 헤더/푸터 메타 ───────────────────────── */
   function setupMeta() {
@@ -383,6 +385,67 @@
     return out;
   }
 
+  /* ───────────────────────── 근거 배지 (실제 수록 논문 필드만 사용) ───────────────────────── */
+  function evidenceInfo(a) {
+    var papers = a.papers || [];
+    var pubmed = 0, pmc = 0, doi = 0, linked = 0, links = [];
+    papers.forEach(function (p) {
+      var url = String(p.url || "").trim();
+      if (!url) return;
+      linked += 1;
+      var m, label = "원문", id = String(p.id || "");
+      if ((m = /pubmed\.ncbi\.nlm\.nih\.gov\/(\d+)/.exec(url))) {
+        pubmed += 1; label = "PubMed"; id = "PMID " + m[1];
+      } else if ((m = /pmc\.ncbi\.nlm\.nih\.gov\/articles\/(PMC\d+)/.exec(url))) {
+        pmc += 1; label = "PMC"; id = m[1];
+      } else if ((m = /doi\.org\/(.+)$/.exec(url))) {
+        doi += 1; label = "DOI"; id = m[1];
+      }
+      links.push({ href: url, label: label, id: id, cite: p.cite || "" });
+    });
+    var textParts = [a.title, a.dek, a.verdictNote].concat(a.conclusions || [], a.limits || []);
+    papers.forEach(function (p) { textParts.push([p.journal, p.cite, p.id].join(" ")); });
+    var text = textParts.join(" ");
+    var hasMetaPaper = papers.some(function (p) {
+      return /메타분석|SRMA|체계적 문헌고찰/.test(String(p.journal || "") + " " + String(p.cite || ""));
+    });
+    return {
+      total: Number(a.paperCount) || papers.length,
+      listed: papers.length,
+      linked: linked,
+      pubmed: pubmed,
+      pmc: pmc,
+      doi: doi,
+      links: links,
+      hasMeta: hasMetaPaper || /메타분석|메타 분석|SRMA|체계적 문헌고찰/.test(text),
+      hasRCT: /무작위|RCT|randomi[sz]ed/i.test(text)
+    };
+  }
+
+  function evidenceChipsHTML(ev) {
+    var out = ['<span class="ev-chip">근거 논문 ' + ev.total + "편</span>"];
+    if (ev.hasMeta) out.push('<span class="ev-chip ev-chip--meta">메타분석·체계적 고찰</span>');
+    if (ev.hasRCT) out.push('<span class="ev-chip ev-chip--rct">무작위 시험</span>');
+    if (ev.linked) out.push('<span class="ev-chip ev-chip--link">무료 원문 ' + ev.linked + "편</span>");
+    return out.join("");
+  }
+
+  function evidenceBoxHTML(ev) {
+    var links = ev.links.map(function (l) {
+      return '<a class="ev-link" href="' + esc(l.href) + '" target="_blank" rel="noopener noreferrer">' +
+        esc(l.label) + (l.id ? " · " + esc(l.id) : "") + ' <span aria-hidden="true">↗</span></a>';
+    }).join("");
+    return '<section class="ev-box" aria-label="근거 정보">' +
+      '<p class="ev-box-title">근거 정보 — 아티클에 수록된 논문 필드 기준</p>' +
+      '<div class="ev-row">' + evidenceChipsHTML(ev) + "</div>" +
+      (links ? '<div class="ev-links" aria-label="무료 원문 링크">' + links + "</div>" : "") +
+      '<p class="ev-box-note">' + (ev.linked
+        ? "확인된 PubMed·PMC·DOI 무료 원문 " + ev.linked + "편을 바로 연결합니다."
+        : "이 아티클에 수록된 원문 링크는 아직 없습니다.") +
+      " 근거 유형 표시는 아티클 본문과 논문 정보에 적힌 연구 설명에서만 찾아 붙였습니다.</p>" +
+    "</section>";
+  }
+
   function cardHTML(a, terms) {
     var v = verdictInfo(a.verdict);
     var scheduled = a.status === "scheduled";
@@ -398,6 +461,7 @@
         '<p class="card-cat">' + esc(catLabel(a.category)) + " <span>· " + esc(a.series) + "</span></p>" +
         '<h3 class="card-title">' + highlightText(a.title, terms) + "</h3>" +
         '<p class="card-dek">' + highlightText(a.dek, terms) + "</p>" +
+        '<div class="ev-row">' + evidenceChipsHTML(evidenceInfo(a)) + "</div>" +
         '<p class="card-meta"><span>' + esc(a.date) + "</span><span>논문 " + esc(a.paperCount) + "편</span></p>" +
       "</div>" +
     "</a>";
@@ -485,6 +549,8 @@
         "</div>" +
         '<figure class="m-cover"><img src="' + esc(a.cover) + '" alt="" width="720" height="900"></figure>' +
       "</section>" +
+
+      evidenceBoxHTML(evidenceInfo(a)) +
 
       '<section class="m-section">' +
         '<h3 class="m-h3"><span class="m-h3-mark" aria-hidden="true">1</span>핵심 결론 3줄</h3>' +
@@ -625,9 +691,11 @@
   }
 
   function setupCalculators() {
-    /* 1RM */
+    /* 1RM + 50~95% 퍼센트 표 + 워밍업 램프업 */
     var rmW = $("#rm-weight"), rmR = $("#rm-reps"), rmErr = $("#rm-error"),
-        rmOut = $("#rm-result"), rmBody = $("#rm-table-body");
+        rmOut = $("#rm-result"), rmBody = $("#rm-table-body"), rmPctBody = $("#rm-pct-body");
+    var wuTop = $("#wu-top"), wuList = $("#wu-list"), wuErr = $("#wu-error"), wuFromRm = $("#wu-from-rm");
+    var estOneRM = null;
     if (rmW && rmR && rmOut && rmBody) {
       var calcRM = function () {
         var w = parseFloat(rmW.value), r = parseFloat(rmR.value);
@@ -636,11 +704,14 @@
         else if (!isFinite(r) || r < 1 || r > 15 || Math.round(r) !== r) err = "반복 수는 1~15 사이 정수로 입력해 주세요.";
         setError(rmErr, err);
         if (err) {
+          estOneRM = null;
           rmOut.textContent = "—";
           rmBody.innerHTML = "";
+          if (rmPctBody) rmPctBody.innerHTML = "";
           return;
         }
         var oneRM = r === 1 ? w : w * (1 + r / 30);
+        estOneRM = oneRM;
         rmOut.textContent = fmtNum(oneRM, 1);
         var rows = [
           { pct: 100, reps: "1회" }, { pct: 95, reps: "2회" }, { pct: 90, reps: "4회" },
@@ -660,10 +731,53 @@
           return '<tr' + (i === mainIdx ? ' class="is-main"' : "") + "><td>" + row.pct + "%</td><td>" + row.reps +
             "</td><td>" + fmtNum(row.weight, row.weight % 1 === 0 ? 0 : 1) + " kg</td></tr>";
         }).join("");
+        if (rmPctBody) {
+          var pcts = [50, 55, 60, 65, 70, 75, 80, 85, 90, 95];
+          var cells = pcts.map(function (p) { return { pct: p, w: round25(oneRM * p / 100) }; });
+          var html = "";
+          for (var i = 0; i < 5; i++) {
+            var left = cells[i], right = cells[i + 5];
+            html += "<tr><td>" + left.pct + "%</td><td>" + kgText(left.w) + " kg</td>" +
+              "<td>" + right.pct + "%</td><td>" + kgText(right.w) + " kg</td></tr>";
+          }
+          rmPctBody.innerHTML = html;
+        }
       };
       rmW.addEventListener("input", calcRM);
       rmR.addEventListener("input", calcRM);
       calcRM();
+    }
+
+    if (wuTop && wuList) {
+      var renderWarmup = function () {
+        var top = parseFloat(wuTop.value);
+        var err = "";
+        if (!isFinite(top) || top < 20 || top > 500) err = "탑세트 중량은 빈 바 20kg 이상, 500kg 이하로 입력해 주세요.";
+        setError(wuErr, err);
+        if (err) { wuList.innerHTML = ""; return; }
+        var steps = [
+          { tag: "빈 바", kg: 20, reps: 10, cls: "wu-step-bar", bar: true },
+          { tag: "40%", kg: round25(top * 0.40), reps: 5, cls: "" },
+          { tag: "60%", kg: round25(top * 0.60), reps: 3, cls: "" },
+          { tag: "75%", kg: round25(top * 0.75), reps: 2, cls: "" },
+          { tag: "85%", kg: round25(top * 0.85), reps: 1, cls: "" }
+        ];
+        steps.forEach(function (st, i) { if (i > 0) st.kg = Math.min(top, Math.max(20, st.kg)); });
+        wuList.innerHTML = steps.map(function (st) {
+          return '<li class="' + st.cls + '"><span><span class="wu-step-tag">' + st.tag + "</span>" + st.reps + "회</span><b>" +
+            kgText(st.kg) + " kg</b></li>";
+        }).join("") +
+          '<li class="wu-step-top"><span><span class="wu-step-tag">탑세트</span>목표 반복</span><b>' + kgText(top) + " kg</b></li>";
+      };
+      wuTop.addEventListener("input", renderWarmup);
+      if (wuFromRm) {
+        wuFromRm.addEventListener("click", function () {
+          if (estOneRM == null || !isFinite(estOneRM)) return;
+          wuTop.value = String(round25(estOneRM));
+          renderWarmup();
+        });
+      }
+      renderWarmup();
     }
 
     /* 단백질 */
@@ -747,6 +861,163 @@
     }
   }
 
+  /* ───────────────────────── RPE·RIR → 추정 1RM (RTS RPE 표) ───────────────────────── */
+  var RPE_KEYS = ["10", "9.5", "9", "8.5", "8", "7.5", "7", "6.5", "6"];
+  var RPE_CHART = {
+    "10": [100.0, 95.5, 92.2, 89.2, 86.3, 83.7, 81.1, 78.6, 76.2, 73.9, 70.7, 68.0],
+    "9.5": [97.8, 93.9, 90.7, 87.8, 85.0, 82.4, 79.9, 77.4, 75.1, 72.3, 69.4, 66.7],
+    "9": [95.5, 92.2, 89.2, 86.3, 83.7, 81.1, 78.6, 76.2, 73.9, 70.7, 68.0, 65.3],
+    "8.5": [93.9, 90.7, 87.8, 85.0, 82.4, 79.9, 77.4, 75.1, 72.3, 69.4, 66.7, 64.0],
+    "8": [92.2, 89.2, 86.3, 83.7, 81.1, 78.6, 76.2, 73.9, 70.7, 68.0, 65.3, 62.6],
+    "7.5": [90.7, 87.8, 85.0, 82.4, 79.9, 77.4, 75.1, 72.3, 69.4, 66.7, 64.0, 61.3],
+    "7": [89.2, 86.3, 83.7, 81.1, 78.6, 76.2, 73.9, 70.7, 68.0, 65.3, 62.6, 59.9],
+    "6.5": [87.8, 85.0, 82.4, 79.9, 77.4, 75.1, 72.3, 69.4, 66.7, 64.0, 61.3, 58.6],
+    "6": [86.3, 83.7, 81.1, 78.6, 76.2, 73.9, 70.7, 68.0, 65.3, 62.6, 59.9, 57.4]
+  };
+  function rpeKey(rpe) {
+    var s = String(Math.round(rpe * 2) / 2);
+    return s;
+  }
+  function rpePct(rpe, reps) {
+    var row = RPE_CHART[rpeKey(rpe)];
+    var r = Math.round(reps);
+    if (!row || r < 1 || r > 12 || Math.abs(reps - r) > 0.0001) return null;
+    return row[r - 1];
+  }
+
+  function setupRPE() {
+    var wEl = $("#rpe-weight"), rEl = $("#rpe-reps"), rpeEl = $("#rpe-rpe"), rirEl = $("#rpe-rir");
+    var errEl = $("#rpe-error"), outEl = $("#rpe-result"), basisEl = $("#rpe-basis");
+    var loadBody = $("#rpe-load-body"), chartTable = $("#rpe-chart-table");
+    if (!wEl || !rEl || !rpeEl || !rirEl || !outEl || !loadBody) return;
+
+    function rpeToRir(rpe) { return String(Math.max(0, Math.min(4, Math.round((10 - rpe) * 2) / 2))); }
+    function rirToRpe(rir) { return Math.max(6, Math.min(10, Math.round((10 - rir) * 2) / 2)).toFixed(1); }
+
+    function renderChart(curReps, curRpe, oneRM) {
+      if (!chartTable) return;
+      var head = '<thead><tr><th scope="col">RPE＼반복</th>';
+      for (var c = 1; c <= 12; c++) head += '<th scope="col">' + c + "</th>";
+      head += "</tr></thead>";
+      var body = "";
+      RPE_KEYS.forEach(function (key) {
+        body += '<tr><th scope="row">' + Number(key).toFixed(1) + "</th>";
+        RPE_CHART[key].forEach(function (pct, i) {
+          var reps = i + 1;
+          var isCur = curRpe != null && oneRM != null && Math.abs(Number(key) - curRpe) < 0.001 && reps === curReps;
+          body += "<td" + (isCur ? ' class="is-cell"' : "") + ">" + pct.toFixed(1) + "</td>";
+        });
+        body += "</tr>";
+      });
+      chartTable.innerHTML = head + "<tbody>" + body + "</tbody>";
+    }
+
+    function syncFromRpe() { rirEl.value = rpeToRir(parseFloat(rpeEl.value)); }
+    function syncFromRir() { rpeEl.value = rirToRpe(parseFloat(rirEl.value)); }
+
+    function calc() {
+      var w = parseFloat(wEl.value), reps = parseFloat(rEl.value), rpe = parseFloat(rpeEl.value);
+      var err = "";
+      if (!isFinite(w) || w < 1 || w > 500) err = "중량은 1~500kg 사이 숫자로 입력해 주세요.";
+      else if (!isFinite(reps) || reps < 1 || reps > 12 || Math.round(reps) !== reps) err = "반복 수는 1~12 사이 정수로 입력해 주세요.";
+      else if (!isFinite(rpe)) err = "RPE를 골라 주세요.";
+      setError(errEl, err);
+      if (err) {
+        outEl.textContent = "—";
+        if (basisEl) basisEl.textContent = "추정 1RM";
+        loadBody.innerHTML = "";
+        renderChart(null, null, null);
+        return;
+      }
+      var pct = rpePct(rpe, reps);
+      var oneRM = w / (pct / 100);
+      outEl.textContent = fmtNum(oneRM, 1);
+      if (basisEl) basisEl.textContent = "추정 1RM · " + reps + "회 @ RPE " + rpe.toFixed(1) + " = " + pct.toFixed(1) + "% 기준";
+      var targetReps = [12, 10, 8, 6, 5, 3, 1];
+      var colRpes = [10, 9, 8, 7, 6];
+      loadBody.innerHTML = targetReps.map(function (tr) {
+        var cells = colRpes.map(function (cr) {
+          var p = rpePct(cr, tr);
+          var isCur = (tr === reps && Math.abs(cr - rpe) < 0.001);
+          var kg = p == null ? null : round25(oneRM * p / 100);
+          return "<td" + (isCur ? ' class="is-cell"' : "") + ">" + (kg == null ? "—" : kgText(kg) + " kg") + "</td>";
+        }).join("");
+        return '<tr><th scope="row">' + tr + "회</th>" + cells + "</tr>";
+      }).join("");
+      renderChart(reps, rpe, oneRM);
+    }
+
+    rpeEl.addEventListener("change", function () { syncFromRpe(); calc(); });
+    rirEl.addEventListener("change", function () { syncFromRir(); calc(); });
+    wEl.addEventListener("input", calc);
+    rEl.addEventListener("input", calc);
+    syncFromRpe();
+    calc();
+  }
+
+  /* ───────────────────────── TDEE · 탄단지(매크로) 계산기 ───────────────────────── */
+  function setupTDEE() {
+    var sexEl = $("#tdee-sex"), ageEl = $("#tdee-age"), hEl = $("#tdee-height"), wEl = $("#tdee-weight"), actEl = $("#tdee-activity");
+    var errEl = $("#tdee-error"), bmrList = $("#tdee-bmr-list"), scenBox = $("#tdee-scenarios");
+    if (!sexEl || !ageEl || !hEl || !wEl || !actEl || !scenBox || !bmrList) return;
+
+    function render() {
+      var age = parseFloat(ageEl.value), h = parseFloat(hEl.value), w = parseFloat(wEl.value), act = parseFloat(actEl.value);
+      var err = "";
+      if (!isFinite(age) || age < 14 || age > 90 || Math.round(age) !== age) err = "나이는 14~90세 사이 정수로 입력해 주세요.";
+      else if (!isFinite(h) || h < 120 || h > 230) err = "키는 120~230cm 사이 숫자로 입력해 주세요.";
+      else if (!isFinite(w) || w < 30 || w > 250) err = "체중은 30~250kg 사이 숫자로 입력해 주세요.";
+      else if (!isFinite(act)) err = "활동 계수를 골라 주세요.";
+      setError(errEl, err);
+      if (err) { bmrList.innerHTML = ""; scenBox.innerHTML = ""; return; }
+
+      var bmr = 10 * w + 6.25 * h - 5 * age + (sexEl.value === "female" ? -161 : 5);
+      var tdee = bmr * act;
+      bmrList.innerHTML =
+        "<li><span>기초대사량 BMR · Mifflin-St Jeor</span><b>" + fmtNum(bmr, 0) + " kcal</b></li>" +
+        "<li><span>활동 계수</span><b>× " + act + "</b></li>" +
+        "<li><span>유지 TDEE · BMR × 활동 계수</span><b>" + fmtNum(tdee, 0) + " kcal</b></li>";
+
+      var scenarios = [
+        { id: "cut", name: "감량", delta: -400, tag: "−400 kcal" },
+        { id: "maintain", name: "유지", delta: 0, tag: "±0 kcal" },
+        { id: "bulk", name: "증량", delta: 250, tag: "+250 kcal" }
+      ];
+      scenBox.innerHTML = scenarios.map(function (sc) {
+        var kcal = Math.max(0, tdee + sc.delta);
+        var proBase = w * 1.8, proLo = w * 1.6, proHi = w * 2.2;
+        var pKcal = proBase * 4;
+        var fKcal = kcal * 0.25, fatG = fKcal / 9;
+        var fatLo = kcal * 0.20 / 9, fatHi = kcal * 0.30 / 9;
+        var cKcal = Math.max(0, kcal - pKcal - fKcal), carbG = cKcal / 4;
+        var pPct = kcal > 0 ? pKcal / kcal * 100 : 0;
+        var fPct = kcal > 0 ? fKcal / kcal * 100 : 0;
+        var cPct = kcal > 0 ? cKcal / kcal * 100 : 0;
+        return '<div class="tdee-card" data-scenario="' + sc.id + '">' +
+          '<div class="tdee-card-head"><span class="tdee-name">' + sc.name + " <small>" + sc.tag + "</small></span>" +
+          '<span class="tdee-kcal">' + fmtNum(kcal, 0) + "<small>kcal</small></span></div>" +
+          '<div class="macro-bar" aria-hidden="true">' +
+            '<span class="macro-seg macro-p" style="width:' + pPct.toFixed(1) + '%"></span>' +
+            '<span class="macro-seg macro-f" style="width:' + fPct.toFixed(1) + '%"></span>' +
+            '<span class="macro-seg macro-c" style="width:' + cPct.toFixed(1) + '%"></span>' +
+          "</div>" +
+          '<ul class="macro-list">' +
+            "<li>단백질 <b>" + fmtNum(proBase, 0) + " g</b> (" + Math.round(pPct) + "%)</li>" +
+            "<li>지방 <b>" + fmtNum(fatG, 0) + " g</b> (" + Math.round(fPct) + "%)</li>" +
+            "<li>탄수화물 <b>" + fmtNum(carbG, 0) + " g</b> (" + Math.round(cPct) + "%)</li>" +
+          "</ul>" +
+          '<p class="macro-range">범위: 단백질 ' + fmtNum(proLo, 0) + "~" + fmtNum(proHi, 0) + " g (1.6~2.2 g/kg) · 지방 " +
+            fmtNum(fatLo, 0) + "~" + fmtNum(fatHi, 0) + " g (20~30%)</p>" +
+        "</div>";
+      }).join("");
+    }
+
+    [ageEl, hEl, wEl].forEach(function (el) { el.addEventListener("input", render); });
+    sexEl.addEventListener("change", render);
+    actEl.addEventListener("change", render);
+    render();
+  }
+
   /* ───────────────────────── 시작 ───────────────────────── */
   function boot() {
     loadData().then(function (data) {
@@ -757,6 +1028,8 @@
       renderArticles();
       setupModal();
       setupCalculators();
+      setupRPE();
+      setupTDEE();
       syncFromHash();
     }).catch(function (err) {
       var grid = $("#card-grid");

@@ -1,10 +1,14 @@
 /* ==========================================================================
-   웨이트 오답노트 — 헬스장 실전 도구 3종 (Real Clay v2.5)
+   웨이트 오답노트 — 헬스장 실전 도구 4종 (Real Clay v2.6)
    - 01 세트 간 휴식 타이머: 60/90/120/180초 프리셋 · ±15초 · 시작/일시정지/리셋
-        · 완료 시 짧은 Web Audio 비프음(음소거 토글)
+        · 마지막 3초 카운트다운 틱 · 완료 시 3단 알람(880→1175→1397Hz × 2사이클,
+          triangle+sine 배음 + DynamicsCompressor 리미터 + 최종 gain 0.90) · 진동 · 소리 테스트
+        · 알람 볼륨(보통/크게/최대) · 음소거 토글 · 종료 시 카드 펄스 강조
    - 02 바벨 원판 계산기: 20/15/10kg 바벨 · 20~1.25kg 원판을 0.25kg 단위 정수 연산으로 계산
         · 1.25kg 단위로 딱 맞지 않는 잔여 무게를 그대로 표시
    - 03 주간 부위별 볼륨(유효 세트) 트래커: +1/−1/초기화 · localStorage 자동 저장
+   - 04 한국인 다빈도 식품 20종 단백질·칼로리 스냅샷: 카테고리·검색 필터 ·
+        클릭하면 '오늘 단백질 장바구니'에 담겨 목표 단백질 대비 달성률 실시간 합산
    순수 JS · 외부 라이브러리 0 · 서버 전송 0
    ========================================================================== */
 (function () {
@@ -13,8 +17,27 @@
   function $(sel, root) { return (root || document).querySelector(sel); }
   function $$(sel, root) { return Array.prototype.slice.call((root || document).querySelectorAll(sel)); }
   function pad2(n) { return (n < 10 ? "0" : "") + n; }
+  function esc(s) {
+    return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+    });
+  }
+  function fmtNum(v, decimals) {
+    var n = Number(v);
+    if (!isFinite(n)) return "0";
+    if (typeof decimals === "number") {
+      return n.toLocaleString("ko-KR", { minimumFractionDigits: 0, maximumFractionDigits: decimals });
+    }
+    return n.toLocaleString("ko-KR");
+  }
 
   /* ───────────────────────── 01 세트 간 휴식 타이머 ───────────────────────── */
+  var ALARM_TONES = [880, 1175, 1397]; /* 3단 알람: 880Hz → 1175Hz → 1397Hz */
+  var ALARM_CYCLES = 2;                /* 2사이클 반복 */
+  var MASTER_GAIN = 0.90;              /* 최대 볼륨 최종 출력 gain 0.90 */
+  var VOLUME_PRESETS = { normal: 0.55, loud: 0.75, max: 1.0 };
+  var TIMER_VOL_KEY = "wodap-timer-volume";
+
   function setupTimer() {
     var root = $("#tool-timer");
     if (!root) return;
@@ -28,12 +51,20 @@
     var plusBtn = $("#timer-plus");
     var soundBtn = $("#timer-sound");
     var soundLabel = $("#timer-sound-label");
+    var volumeEl = $("#timer-volume");
+    var testBtn = $("#timer-test");
     if (!display || !toggle) return;
 
     var STEP = 15, MIN_SEC = 15, MAX_SEC = 600;
     var duration = 90, remaining = 90;
-    var running = false, finished = false, deadline = 0, tickId = null;
-    var soundOn = true, audioCtx = null;
+    var running = false, finished = false, deadline = 0, tickId = null, lastSec = 0;
+    var soundOn = true, audioCtx = null, volumeKey = "max";
+
+    try {
+      var savedVol = localStorage.getItem(TIMER_VOL_KEY);
+      if (savedVol && VOLUME_PRESETS[savedVol] != null) volumeKey = savedVol;
+    } catch (e) { /* 저장소 불가 환경 무시 */ }
+    if (volumeEl) volumeEl.value = volumeKey;
 
     function fmt(sec) {
       var s = Math.max(0, Math.ceil(sec));
@@ -62,7 +93,6 @@
 
     /* 오디오는 사용자 클릭 같은 제스처 안에서만 만든다. 실패해도 조용히 넘어간다. */
     function ensureAudio() {
-      if (!soundOn) return null;
       try {
         var AC = window.AudioContext || window.webkitAudioContext;
         if (!AC) return null;
@@ -77,26 +107,87 @@
       } catch (e) { return null; }
     }
 
-    function beep() {
-      if (!soundOn) return;
+    /* 출력 체인: 톤 → DynamicsCompressor(리미터) → 마스터 gain(0.90×볼륨) → 스피커 */
+    function makeOutput(ctx, t0) {
+      var level = MASTER_GAIN * (VOLUME_PRESETS[volumeKey] != null ? VOLUME_PRESETS[volumeKey] : 1);
+      var master = ctx.createGain();
+      try { master.gain.setValueAtTime(level, t0); }
+      catch (e) { try { master.gain.value = level; } catch (e2) { /* 무시 */ } }
+      master.connect(ctx.destination);
+      if (typeof ctx.createDynamicsCompressor === "function") {
+        try {
+          var comp = ctx.createDynamicsCompressor();
+          if (comp.threshold) comp.threshold.setValueAtTime(-14, t0);
+          if (comp.knee) comp.knee.setValueAtTime(12, t0);
+          if (comp.ratio) comp.ratio.setValueAtTime(8, t0);
+          if (comp.attack) comp.attack.setValueAtTime(0.003, t0);
+          if (comp.release) comp.release.setValueAtTime(0.25, t0);
+          comp.connect(master);
+          return comp;
+        } catch (e3) { /* 컴프레서 불가 환경은 마스터 직결 */ }
+      }
+      return master;
+    }
+
+    function scheduleTone(ctx, dest, type, freq, peak, start, dur) {
+      var osc = ctx.createOscillator();
+      var g = ctx.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, start);
+      g.gain.setValueAtTime(0.0001, start);
+      g.gain.exponentialRampToValueAtTime(Math.max(0.0005, peak), start + 0.015);
+      g.gain.setValueAtTime(Math.max(0.0005, peak), start + Math.max(0.05, dur - 0.05));
+      g.gain.exponentialRampToValueAtTime(0.0001, start + dur);
+      osc.connect(g);
+      g.connect(dest);
+      osc.start(start);
+      osc.stop(start + dur + 0.02);
+    }
+
+    /* 완료 알람: 880→1175→1397Hz 3단 × 2사이클, 각 음은 triangle+octave sine+sawtooth 배음 */
+    function playAlarm(force) {
+      if (!soundOn && !force) return;
       var ctx = ensureAudio();
       if (!ctx) return;
       try {
         var t0 = (ctx.currentTime || 0) + 0.02;
-        [0, 0.2].forEach(function (offset, i) {
-          var osc = ctx.createOscillator();
-          var gain = ctx.createGain();
-          osc.type = "sine";
-          osc.frequency.setValueAtTime(i === 0 ? 880 : 1175, t0 + offset);
-          gain.gain.setValueAtTime(0.0001, t0 + offset);
-          gain.gain.exponentialRampToValueAtTime(0.28, t0 + offset + 0.02);
-          gain.gain.exponentialRampToValueAtTime(0.0001, t0 + offset + 0.17);
-          osc.connect(gain);
-          gain.connect(ctx.destination);
-          osc.start(t0 + offset);
-          osc.stop(t0 + offset + 0.19);
-        });
+        var out = makeOutput(ctx, t0);
+        var cursor = t0, TONE = 0.19, GAP = 0.06, CYCLE_GAP = 0.16;
+        for (var c = 0; c < ALARM_CYCLES; c++) {
+          for (var i = 0; i < ALARM_TONES.length; i++) {
+            var f = ALARM_TONES[i];
+            scheduleTone(ctx, out, "triangle", f, 0.62, cursor, TONE);
+            scheduleTone(ctx, out, "sine", f * 2, 0.24, cursor, TONE);
+            scheduleTone(ctx, out, "sawtooth", f, 0.16, cursor, TONE);
+            cursor += TONE + GAP;
+          }
+          cursor += CYCLE_GAP;
+        }
       } catch (e) { /* 소리 재생 불가 환경은 무시 */ }
+    }
+
+    /* 마지막 3초 카운트다운 틱 (음소거 연동) */
+    function playTick(sec) {
+      if (!soundOn) return;
+      var ctx = ensureAudio();
+      if (!ctx) return;
+      try {
+        var t0 = (ctx.currentTime || 0) + 0.01;
+        var out = makeOutput(ctx, t0);
+        var f = sec === 1 ? 1175 : 880;
+        scheduleTone(ctx, out, "triangle", f, 0.38, t0, 0.07);
+        scheduleTone(ctx, out, "sine", f, 0.20, t0, 0.07);
+      } catch (e) { /* 무시 */ }
+    }
+
+    function vibrate(pattern) {
+      try {
+        if (typeof navigator !== "undefined" && typeof navigator.vibrate === "function") {
+          navigator.vibrate(pattern);
+          return true;
+        }
+      } catch (e) { /* 진동 미지원 기기는 무시 */ }
+      return false;
     }
 
     function tick() {
@@ -105,14 +196,21 @@
         remaining = 0;
         running = false;
         finished = true;
+        lastSec = 0;
         stopTick();
         toggle.textContent = "다시 시작";
         toggle.setAttribute("aria-pressed", "false");
         paint();
         setStatus("휴식 완료! 다음 세트 시작");
         syncClasses();
-        beep();
+        playAlarm();
+        vibrate([220, 100, 220, 100, 320]);
         return;
+      }
+      var sec = Math.ceil(remaining);
+      if (sec !== lastSec) {
+        lastSec = sec;
+        if (sec >= 1 && sec <= 3) playTick(sec);
       }
       paint();
     }
@@ -123,6 +221,7 @@
       if (remaining <= 0) remaining = duration;
       running = true;
       deadline = Date.now() + remaining * 1000;
+      lastSec = Math.ceil(remaining);
       toggle.textContent = "일시정지";
       toggle.setAttribute("aria-pressed", "true");
       setStatus("휴식 중…");
@@ -155,6 +254,7 @@
       duration = Math.max(MIN_SEC, Math.min(MAX_SEC, v));
       running = false;
       finished = false;
+      lastSec = 0;
       stopTick();
       remaining = duration;
       toggle.textContent = "시작";
@@ -180,8 +280,24 @@
       soundBtn.addEventListener("click", function () {
         soundOn = !soundOn;
         soundBtn.setAttribute("aria-pressed", soundOn ? "true" : "false");
-        if (soundLabel) soundLabel.textContent = soundOn ? "비프음 켜짐" : "비프음 꺼짐";
+        if (soundLabel) soundLabel.textContent = soundOn ? "알람 켜짐" : "알람 꺼짐";
         if (soundOn) ensureAudio();
+      });
+    }
+    if (volumeEl) {
+      volumeEl.addEventListener("change", function () {
+        var v = volumeEl.value;
+        if (VOLUME_PRESETS[v] == null) return;
+        volumeKey = v;
+        try { localStorage.setItem(TIMER_VOL_KEY, v); } catch (e) { /* 무시 */ }
+        ensureAudio();
+      });
+    }
+    if (testBtn) {
+      testBtn.addEventListener("click", function () {
+        ensureAudio();        /* iOS·Android AudioContext 잠금 해제 + 볼륨 사전 확인 */
+        playAlarm(true);      /* 수동 테스트는 음소거 상태여도 재생 */
+        vibrate([220, 100, 220, 100, 320]);
       });
     }
 
@@ -419,12 +535,334 @@
     paintAll();
   }
 
+  /* ───────────────────────── 04 한국인 다빈도 식품 20종 · 단백질 장바구니 ───────────────────────── */
+  var FOOD_CATS = [
+    { id: "all", label: "전체" },
+    { id: "meat", label: "육류·해산물" },
+    { id: "dairy", label: "유제품·달걀" },
+    { id: "plant", label: "식물성" },
+    { id: "carb", label: "탄수화물" }
+  ];
+  /* 기준량당 일반 참고값 — 식약처 식품영양성분DB(K-FIND)·농촌진흥청 국가표준식품성분 DB */
+  var FOODS = [
+    { id: "chicken", name: "닭가슴살 (구운 것)", cat: "meat", serving: "100 g · 구운 것(껍질 없음)", kcal: 164, pro: 35.5, note: "생것 100g은 단백질 약 23 g" },
+    { id: "beef-rump", name: "소고기 우둔살 (생것)", cat: "meat", serving: "100 g", kcal: 162, pro: 23.0, note: "한우 1등급 기준" },
+    { id: "beef-chuck", name: "소고기 부채살 (생것)", cat: "meat", serving: "100 g", kcal: 253, pro: 20.7, note: "한우 1등급 앞다리 부채살" },
+    { id: "pork-tenderloin", name: "돼지고기 안심 (생것)", cat: "meat", serving: "100 g", kcal: 123, pro: 22.2, note: "지방이 적은 부위" },
+    { id: "pork-shoulder", name: "돼지고기 앞다리살 (생것)", cat: "meat", serving: "100 g", kcal: 161, pro: 20.6, note: "" },
+    { id: "salmon", name: "연어 (생것)", cat: "meat", serving: "100 g", kcal: 106, pro: 20.6, note: "구운 연어(홍연어) 100g은 163 kcal·28.5 g" },
+    { id: "mackerel", name: "고등어 (생것)", cat: "meat", serving: "100 g", kcal: 183, pro: 20.2, note: "구운 고등어 100g은 264 kcal·25.2 g" },
+    { id: "tuna-can", name: "참치캔 (기름 뺀 살코기)", cat: "meat", serving: "100 g", kcal: 101, pro: 20.7, note: "제품별 70~120 kcal·단백질 17~21 g" },
+    { id: "egg", name: "계란 (삶은 것)", cat: "dairy", serving: "1개 · 약 50 g", kcal: 73, pro: 6.7, note: "100g 기준 145 kcal·13.5 g" },
+    { id: "greek-yogurt", name: "그릭요거트 (플레인)", cat: "dairy", serving: "100 g", kcal: 107, pro: 8.9, note: "제품별 100g당 단백질 8~22 g — 라벨 확인" },
+    { id: "milk", name: "우유 (일반)", cat: "dairy", serving: "1컵 · 200 mL", kcal: 134, pro: 6.2, note: "100 mL 기준 67 kcal·3.1 g" },
+    { id: "protein-shake", name: "프로틴 쉐이크 (유청 1스쿱)", cat: "dairy", serving: "1스쿱 · 30 g", kcal: 120, pro: 24.0, note: "제품별 1스쿱 30g당 단백질 20~25 g" },
+    { id: "tofu", name: "두부 (일반)", cat: "plant", serving: "100 g", kcal: 97, pro: 9.6, note: "" },
+    { id: "soybean", name: "대두 (노란콩, 삶은 것)", cat: "plant", serving: "100 g", kcal: 201, pro: 17.8, note: "" },
+    { id: "chickpea", name: "병아리콩 (삶은 것)", cat: "plant", serving: "100 g", kcal: 183, pro: 9.2, note: "" },
+    { id: "white-rice", name: "흰쌀밥", cat: "carb", serving: "1공기 · 210 g", kcal: 303, pro: 5.5, note: "" },
+    { id: "brown-rice", name: "현미밥", cat: "carb", serving: "1공기 · 210 g", kcal: 321, pro: 6.5, note: "조리·수분에 따라 300~360 kcal" },
+    { id: "sweet-potato", name: "고구마 (찐 것)", cat: "carb", serving: "100 g", kcal: 139, pro: 1.7, note: "" },
+    { id: "oatmeal", name: "오트밀 (마른 것)", cat: "carb", serving: "1회 · 40 g", kcal: 139, pro: 5.3, note: "100g 기준 348 kcal·13.2 g" },
+    { id: "banana", name: "바나나 (생것)", cat: "carb", serving: "1개 · 약 100 g", kcal: 77, pro: 1.1, note: "" }
+  ];
+  var CART_KEY = "wodap-protein-cart-v1";
+  var GOAL_KEY = "wodap-protein-goal-v1";
+  var CART_MAX_QTY = 20;
+
+  function setupFoods() {
+    var grid = $("#food-grid");
+    var catBox = $("#food-cats");
+    var search = $("#food-search");
+    var clearBtn = $("#food-search-clear");
+    var countEl = $("#food-count");
+    var emptyEl = $("#food-empty");
+    var cartList = $("#cart-list");
+    var cartEmpty = $("#cart-empty");
+    var cartClear = $("#cart-clear");
+    var proEl = $("#cart-protein");
+    var kcalEl = $("#cart-kcal");
+    var goalView = $("#cart-goal-view");
+    var goalInput = $("#protein-goal");
+    var pctEl = $("#cart-percent");
+    var progress = $("#cart-progress");
+    var fill = $("#cart-fill");
+    var cartAside = $("#protein-cart");
+    if (!grid || !catBox) return;
+
+    var state = { cat: "all", query: "", cart: {}, goal: 128 };
+
+    function foodById(id) {
+      for (var i = 0; i < FOODS.length; i++) if (FOODS[i].id === id) return FOODS[i];
+      return null;
+    }
+    function catLabel(id) {
+      for (var i = 0; i < FOOD_CATS.length; i++) if (FOOD_CATS[i].id === id) return FOOD_CATS[i].label;
+      return id;
+    }
+
+    try {
+      var rawCart = JSON.parse(localStorage.getItem(CART_KEY) || "{}") || {};
+      Object.keys(rawCart).forEach(function (id) {
+        var q = Math.floor(Number(rawCart[id]));
+        if (foodById(id) && isFinite(q) && q > 0) state.cart[id] = Math.min(CART_MAX_QTY, q);
+      });
+    } catch (e) { state.cart = {}; }
+    try {
+      var g = Math.round(Number(localStorage.getItem(GOAL_KEY)));
+      if (isFinite(g) && g >= 20 && g <= 400) state.goal = g;
+    } catch (e) { /* 무시 */ }
+    if (goalInput) goalInput.value = String(state.goal);
+
+    function saveCart() {
+      try { localStorage.setItem(CART_KEY, JSON.stringify(state.cart)); } catch (e) { /* 무시 */ }
+    }
+    function saveGoal() {
+      try { localStorage.setItem(GOAL_KEY, String(state.goal)); } catch (e) { /* 무시 */ }
+    }
+
+    function filtered() {
+      var q = state.query.trim().toLowerCase();
+      return FOODS.filter(function (f) {
+        if (state.cat !== "all" && f.cat !== state.cat) return false;
+        if (!q) return true;
+        var hay = [f.name, f.serving, f.note, catLabel(f.cat)].join(" ").toLowerCase();
+        return hay.indexOf(q) !== -1;
+      });
+    }
+
+    function renderCats() {
+      catBox.innerHTML = FOOD_CATS.map(function (c) {
+        var n = c.id === "all" ? FOODS.length : FOODS.filter(function (f) { return f.cat === c.id; }).length;
+        return '<button type="button" class="chip" data-food-cat="' + esc(c.id) + '" aria-pressed="' +
+          (c.id === state.cat ? "true" : "false") + '">' + esc(c.label) +
+          ' <span class="chip-count">' + n + "</span></button>";
+      }).join("");
+    }
+
+    function cardLabel(f, qty) {
+      return f.name + ", " + f.serving + ", " + f.kcal + " 킬로칼로리, 단백질 " + fmtNum(f.pro, 1) + " 그램. " +
+        (qty ? "장바구니 " + qty + "개. 누르면 1개 더 담기" : "누르면 장바구니에 담기");
+    }
+
+    function foodCardHTML(f) {
+      var qty = state.cart[f.id] || 0;
+      return '<li><button type="button" class="food-card' + (qty ? " is-in-cart" : "") + '" data-food="' + esc(f.id) +
+        '" aria-label="' + esc(cardLabel(f, qty)) + '">' +
+        '<span class="food-cat">' + esc(catLabel(f.cat)) + "</span>" +
+        '<span class="food-name">' + esc(f.name) + "</span>" +
+        '<span class="food-serving">' + esc(f.serving) + "</span>" +
+        '<span class="food-nums"><span class="food-pro">단백질 <b>' + fmtNum(f.pro, 1) + " g</b></span>" +
+        "<span><b>" + fmtNum(f.kcal, 0) + "</b> kcal</span></span>" +
+        (f.note ? '<span class="food-note">' + esc(f.note) + "</span>" : "") +
+        '<span class="food-add">' + (qty ? "장바구니 ×" + qty + " · 누르면 +1" : "+ 장바구니 담기") + "</span>" +
+      "</button></li>";
+    }
+
+    function renderGrid() {
+      var list = filtered();
+      grid.innerHTML = list.map(foodCardHTML).join("");
+      if (emptyEl) emptyEl.hidden = list.length !== 0;
+      if (countEl) {
+        var bits = [];
+        if (state.query.trim()) bits.push("“" + esc(state.query.trim()) + "” 검색");
+        if (state.cat !== "all") bits.push(esc(catLabel(state.cat)));
+        var inCart = Object.keys(state.cart).length;
+        countEl.innerHTML = "<strong>" + list.length + "종</strong> 식품 표시" +
+          (bits.length ? " · " + bits.join(" · ") : "") +
+          " · 전체 " + FOODS.length + "종 · 장바구니 " + inCart + "종";
+      }
+    }
+
+    function refreshCard(btn) {
+      var f = foodById(btn.getAttribute("data-food"));
+      if (!f) return;
+      var qty = state.cart[f.id] || 0;
+      btn.classList.toggle("is-in-cart", qty > 0);
+      btn.setAttribute("aria-label", cardLabel(f, qty));
+      var addEl = $(".food-add", btn);
+      if (addEl) addEl.textContent = qty ? "장바구니 ×" + qty + " · 누르면 +1" : "+ 장바구니 담기";
+    }
+
+    function renderCart() {
+      var ids = Object.keys(state.cart).filter(function (id) { return state.cart[id] > 0 && foodById(id); });
+      var totalPro = 0, totalKcal = 0;
+      cartList.innerHTML = ids.map(function (id) {
+        var f = foodById(id), q = state.cart[id];
+        totalPro += f.pro * q;
+        totalKcal += f.kcal * q;
+        return '<li class="cart-item" data-food="' + esc(id) + '">' +
+          '<span class="cart-item-name">' + esc(f.name) +
+            '<span class="cart-item-meta">' + fmtNum(q * f.pro, 1) + " g 단백질 · " + fmtNum(q * f.kcal, 0) + " kcal</span></span>" +
+          '<span class="cart-item-ctl">' +
+            '<button type="button" class="cart-btn" data-cart-act="dec" data-food="' + esc(id) + '" aria-label="' + esc(f.name) + ' 1개 빼기">−</button>' +
+            '<span class="cart-qty" aria-label="' + esc(f.name) + ' 수량">' + q + "</span>" +
+            '<button type="button" class="cart-btn" data-cart-act="inc" data-food="' + esc(id) + '" aria-label="' + esc(f.name) + ' 1개 더 담기">+</button>' +
+          "</span>" +
+          '<button type="button" class="cart-remove" data-cart-act="remove" data-food="' + esc(id) + '">장바구니에서 빼기</button>' +
+        "</li>";
+      }).join("");
+      if (cartEmpty) cartEmpty.hidden = ids.length !== 0;
+      if (cartClear) cartClear.hidden = ids.length === 0;
+      if (proEl) proEl.textContent = fmtNum(totalPro, 1);
+      if (kcalEl) kcalEl.textContent = fmtNum(totalKcal, 0);
+      if (goalView) goalView.textContent = fmtNum(state.goal, 0);
+
+      var pct = state.goal > 0 ? (totalPro / state.goal) * 100 : 0;
+      var width = Math.max(0, Math.min(100, pct));
+      if (fill) fill.style.width = width.toFixed(1) + "%";
+      if (progress) {
+        progress.setAttribute("aria-valuenow", String(Math.round(width)));
+        progress.setAttribute("aria-valuetext", "단백질 " + fmtNum(totalPro, 1) + " g / 목표 " + fmtNum(state.goal, 0) + " g (" + Math.round(pct) + "%)");
+      }
+      if (cartAside) cartAside.classList.toggle("is-complete", pct >= 100);
+      if (pctEl) {
+        if (pct >= 100) pctEl.textContent = "달성률 " + Math.round(pct) + "% · 목표보다 " + fmtNum(totalPro - state.goal, 1) + " g 더 담았습니다";
+        else pctEl.textContent = "달성률 " + Math.round(pct) + "% · " + fmtNum(state.goal - totalPro, 1) + " g 더 필요";
+      }
+    }
+
+    function renderAll() {
+      renderCats();
+      renderGrid();
+      renderCart();
+    }
+
+    function setQty(id, next) {
+      var f = foodById(id);
+      if (!f) return;
+      var q = Math.max(0, Math.min(CART_MAX_QTY, next));
+      if (q <= 0) delete state.cart[id]; else state.cart[id] = q;
+      saveCart();
+    }
+
+    /* 식품 카드 클릭 → 장바구니 +1 */
+    grid.addEventListener("click", function (e) {
+      var btn = e.target && e.target.closest ? e.target.closest("[data-food]") : null;
+      if (!btn || !grid.contains(btn)) return;
+      var f = foodById(btn.getAttribute("data-food"));
+      if (!f) return;
+      setQty(f.id, (state.cart[f.id] || 0) + 1);
+      refreshCard(btn);
+      renderCart();
+      if (countEl) renderGridCountOnly();
+    });
+
+    function renderGridCountOnly() {
+      var list = filtered();
+      var bits = [];
+      if (state.query.trim()) bits.push("“" + esc(state.query.trim()) + "” 검색");
+      if (state.cat !== "all") bits.push(esc(catLabel(state.cat)));
+      var inCart = Object.keys(state.cart).length;
+      if (countEl) countEl.innerHTML = "<strong>" + list.length + "종</strong> 식품 표시" +
+        (bits.length ? " · " + bits.join(" · ") : "") +
+        " · 전체 " + FOODS.length + "종 · 장바구니 " + inCart + "종";
+    }
+
+    /* 장바구니 수량 조작 */
+    cartList.addEventListener("click", function (e) {
+      var btn = e.target && e.target.closest ? e.target.closest("[data-cart-act]") : null;
+      if (!btn || !cartList.contains(btn)) return;
+      var id = btn.getAttribute("data-food");
+      var act = btn.getAttribute("data-cart-act");
+      var cur = state.cart[id] || 0;
+      var f = foodById(id);
+      if (!f) return;
+      if (act === "inc") setQty(id, cur + 1);
+      else if (act === "dec") setQty(id, cur - 1);
+      else if (act === "remove") setQty(id, 0);
+      var card = grid.querySelector('.food-card[data-food="' + id + '"]');
+      if (card) refreshCard(card);
+      renderCart();
+      renderGridCountOnly();
+    });
+
+    if (cartClear) {
+      var armed = false, armTimer = null;
+      var disarm = function () {
+        armed = false;
+        clearTimeout(armTimer);
+        cartClear.textContent = "장바구니 비우기";
+        cartClear.classList.remove("is-armed");
+      };
+      cartClear.addEventListener("click", function () {
+        if (!armed) {
+          armed = true;
+          cartClear.textContent = "한 번 더 누르면 비우기";
+          cartClear.classList.add("is-armed");
+          armTimer = setTimeout(disarm, 3500);
+          return;
+        }
+        disarm();
+        state.cart = {};
+        saveCart();
+        renderGrid();
+        renderCart();
+      });
+    }
+
+    if (goalInput) {
+      goalInput.addEventListener("input", function () {
+        var v = Math.round(Number(goalInput.value));
+        if (!isFinite(v) || v < 20 || v > 400) {
+          if (pctEl) pctEl.textContent = "목표 단백질은 20~400 g 사이 숫자로 입력해 주세요.";
+          return;
+        }
+        state.goal = v;
+        saveGoal();
+        renderCart();
+      });
+    }
+
+    catBox.addEventListener("click", function (e) {
+      var btn = e.target && e.target.closest ? e.target.closest("[data-food-cat]") : null;
+      if (!btn) return;
+      state.cat = btn.getAttribute("data-food-cat");
+      $$("[data-food-cat]", catBox).forEach(function (b) {
+        b.setAttribute("aria-pressed", b === btn ? "true" : "false");
+      });
+      renderGrid();
+    });
+
+    function syncClear() { if (clearBtn && search) clearBtn.hidden = !search.value; }
+    if (search) {
+      search.addEventListener("input", function () {
+        state.query = search.value || "";
+        syncClear();
+        renderGrid();
+      });
+      search.addEventListener("keydown", function (e) {
+        if (e.key === "Escape" && search.value) {
+          e.preventDefault();
+          search.value = "";
+          state.query = "";
+          syncClear();
+          renderGrid();
+        }
+      });
+    }
+    if (clearBtn && search) {
+      clearBtn.addEventListener("click", function () {
+        search.value = "";
+        state.query = "";
+        syncClear();
+        renderGrid();
+        search.focus();
+      });
+    }
+
+    syncClear();
+    renderAll();
+  }
+
   /* ───────────────────────── 시작 ───────────────────────── */
   function boot() {
     setupTimer();
     setupPlates();
     setupVolume();
+    setupFoods();
   }
+
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot);
   else boot();
 })();

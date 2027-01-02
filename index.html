@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>웨이트 오답노트 — 헬스장 상식을 논문으로 채점하는 운동 정보 사이트</title>
-  <meta name="description" content="웨이트 오답노트는 헬스장 상식을 1차 논문 수치로 채점하고, 오늘 헬스장에서 바로 쓸 행동으로 번역하는 운동과학 정보 사이트입니다. 아티클 19편, 1RM·단백질·주간 볼륨·카페인 프리워크아웃 계산기.">
+  <meta name="description" content="웨이트 오답노트는 헬스장 상식을 1차 논문 수치로 채점하고, 오늘 헬스장에서 바로 쓸 행동으로 번역하는 운동과학 정보 사이트입니다. 아티클 19편, 1RM·단백질·주간 볼륨·카페인·RPE·TDEE 계산기, 한국인 다빈도 식품 20종 단백질 스냅샷.">
   <meta name="theme-color" content="#FAF4E8">
   <meta property="og:title" content="웨이트 오답노트 — 헬스장 상식을 논문으로 채점">
   <meta property="og:description" content="운동·영양·회복 통념을 논문으로 다시 채점하고 다음 세트 행동으로 번역합니다.">
@@ -114,7 +114,7 @@
               <span class="calc-num tool-num" aria-hidden="true">01</span>
               <div class="tool-head-text">
                 <h3 id="timer-title">세트 간 휴식 타이머</h3>
-                <p class="tool-sub">60·90·120·180초 프리셋 · ±15초 · 완료 시 짧은 비프음</p>
+                <p class="tool-sub">60·90·120·180초 프리셋 · ±15초 · 3단 알람 + 진동 + 3초 카운트다운</p>
               </div>
             </header>
 
@@ -142,9 +142,20 @@
 
             <div class="timer-foot">
               <button type="button" class="btn btn-ghost btn-small" id="timer-reset">리셋</button>
-              <button type="button" class="sound-toggle" id="timer-sound" aria-pressed="true"><span class="sound-dot" aria-hidden="true"></span><span id="timer-sound-label">비프음 켜짐</span></button>
+              <div class="timer-audio-tools">
+                <label class="timer-volume" for="timer-volume">
+                  <span>알람 볼륨</span>
+                  <select id="timer-volume">
+                    <option value="normal">보통</option>
+                    <option value="loud">크게</option>
+                    <option value="max" selected>최대</option>
+                  </select>
+                </label>
+                <button type="button" class="sound-toggle" id="timer-sound" aria-pressed="true"><span class="sound-dot" aria-hidden="true"></span><span id="timer-sound-label">알람 켜짐</span></button>
+                <button type="button" class="btn btn-ghost btn-small timer-test" id="timer-test">🔊 소리 테스트</button>
+              </div>
             </div>
-            <p class="tool-note timer-note">휴식이 끝나면 짧은 비프음이 울립니다. 탭이 열려 있을 때만 소리가 납니다.</p>
+            <p class="tool-note timer-note">마지막 3초는 카운트다운 틱이 울린 뒤, 880→1175→1397Hz 3단 알람이 2회 반복됩니다. 지원 기기(안드로이드 등)에서는 진동도 함께 울립니다. 헬스장에 가기 전에 <strong>🔊 소리 테스트</strong>로 볼륨을 미리 확인하세요. 탭이 열려 있을 때만 소리가 납니다.</p>
           </article>
 
           <!-- 02 바벨 원판 계산기 -->
@@ -202,6 +213,8 @@
             </div>
           </article>
         </div>
+
+        <p class="tools-link-note">1RM 기준 <strong>50~95% 퍼센트 표</strong>와 <strong>워밍업 램프업 세트 생성기</strong>는 <a href="#calc-1rm">1RM 추정 계산기</a>에, RPE·RIR 변환과 TDEE·탄단지 계산은 <a href="#calculators">계산기 섹션</a>에 있습니다.</p>
       </div>
     </section>
 
@@ -266,16 +279,18 @@
       </div>
       <div class="wrap">
         <header class="section-head">
-          <p class="section-kicker">0원 순수 계산기 · 서버 전송 없음</p>
-          <h2 id="calc-title">실전 운동 계산기 4종</h2>
-          <p class="section-desc">입력한 값은 이 브라우저 안에서만 계산됩니다. 아무것도 서버로 보내지 않습니다.</p>
+          <p class="section-kicker">0원 순수 계산기 6종 · 서버 전송 없음</p>
+          <h2 id="calc-title">실전 운동 계산기 6종</h2>
+          <p class="section-desc">1RM·단백질·주간 볼륨·카페인에 <strong>RPE·RIR 변환기</strong>와 <strong>TDEE·탄단지 계산기</strong>를 더했습니다. 입력한 값은 이 브라우저 안에서만 계산됩니다. 아무것도 서버로 보내지 않습니다.</p>
         </header>
 
         <div class="calc-grid">
           <!-- 1RM -->
-          <article class="calc-card" aria-labelledby="calc-1rm-title">
+          <article class="calc-card" id="calc-1rm" aria-labelledby="calc-1rm-title">
             <h3 id="calc-1rm-title"><span class="calc-num">01</span>1RM 추정 계산기</h3>
             <p class="calc-sub">Epley 공식 <code>1RM = 중량 × (1 + 반복 ÷ 30)</code></p>
+            <div class="rm-body">
+            <div class="rm-main">
             <div class="calc-fields">
               <label class="field">
                 <span>들어 올린 중량 (kg)</span>
@@ -300,6 +315,32 @@
               </table>
             </div>
             <p class="calc-note">반복 수가 많을수록 Epley 공식의 오차가 커집니다. 1~10회 구간에서 가장 참고하기 좋습니다.</p>
+            </div><!-- /.rm-main -->
+
+            <div class="rm-extra">
+              <h4 class="calc-subhead" id="rm-pct-title">1RM 퍼센트 표 <span>50~95% · 2.5kg 단위</span></h4>
+              <div class="table-wrap">
+                <table class="rm-table rm-pct-table" aria-labelledby="rm-pct-title">
+                  <thead>
+                    <tr><th scope="col">%1RM</th><th scope="col">중량</th><th scope="col">%1RM</th><th scope="col">중량</th></tr>
+                  </thead>
+                  <tbody id="rm-pct-body"></tbody>
+                </table>
+              </div>
+
+              <h4 class="calc-subhead" id="wu-title">워밍업 램프업 세트 생성기 <span>탑세트 중량 기준</span></h4>
+              <div class="wu-fields">
+                <label class="field">
+                  <span>탑세트 중량 (kg)</span>
+                  <input id="wu-top" type="number" inputmode="decimal" min="20" max="500" step="2.5" value="100" aria-describedby="wu-error">
+                </label>
+                <button type="button" class="btn btn-ghost btn-small" id="wu-from-rm">추정 1RM 넣기</button>
+              </div>
+              <p class="calc-error" id="wu-error" role="alert" hidden></p>
+              <ol class="wu-list" id="wu-list" aria-label="워밍업 램프업 세트"></ol>
+              <p class="calc-note">빈 바 20kg × 10 → 40% × 5 → 60% × 3 → 75% × 2 → 85% × 1 → 탑세트 순서입니다. 각 워밍업 중량은 2.5kg 단위로 반올림하고, 빈 바 20kg 이상으로 맞춥니다.</p>
+            </div><!-- /.rm-extra -->
+            </div><!-- /.rm-body -->
           </article>
 
           <!-- Protein -->
@@ -370,6 +411,166 @@
             <ul class="calc-list" id="caf-breakdown"></ul>
             <p class="calc-note">아메리카노 1잔(8 fl oz·237 mL)을 약 95 mg으로 본 환산입니다. 커피 잔당 카페인은 원두·추출 방식에 따라 달라집니다. 9 mg/kg은 부작용 빈도가 15~62%로 급증하고 추가 이득이 없습니다. 늦은 저녁 운동이면 잠이 깨질 수 있어 양을 줄이거나 빼세요 — 개인차와 습관적 섭취량에 따라 반응이 다르니 첫 시도는 낮은 양부터.</p>
           </article>
+
+          <!-- 05 RPE·RIR → e1RM -->
+          <article class="calc-card" id="calc-rpe" aria-labelledby="calc-rpe-title">
+            <h3 id="calc-rpe-title"><span class="calc-num">05</span>RPE·RIR → 추정 1RM 변환기</h3>
+            <p class="calc-sub">Mike Tuchscherer <strong>RTS RPE 퍼센트 표</strong> 기반 · <code>e1RM = 중량 ÷ (%1RM ÷ 100)</code></p>
+            <div class="calc-fields">
+              <label class="field">
+                <span>들어 올린 중량 (kg)</span>
+                <input id="rpe-weight" type="number" inputmode="decimal" min="1" max="500" step="0.5" value="100" aria-describedby="rpe-error">
+              </label>
+              <label class="field">
+                <span>성공한 반복 수 (1~12회)</span>
+                <input id="rpe-reps" type="number" inputmode="numeric" min="1" max="12" step="1" value="5" aria-describedby="rpe-error">
+              </label>
+              <label class="field">
+                <span>RPE (6.0~10.0 · 0.5 단위)</span>
+                <select id="rpe-rpe">
+                      <option value="10.0">10.0</option>
+                      <option value="9.5">9.5</option>
+                      <option value="9.0">9.0</option>
+                      <option value="8.5">8.5</option>
+                      <option value="8.0" selected>8.0</option>
+                      <option value="7.5">7.5</option>
+                      <option value="7.0">7.0</option>
+                      <option value="6.5">6.5</option>
+                      <option value="6.0">6.0</option>
+                </select>
+              </label>
+              <label class="field">
+                <span>RIR (0~4 · 0.5 단위 · RPE와 자동 동기화)</span>
+                <select id="rpe-rir">
+                      <option value="0">0</option>
+                      <option value="0.5">0.5</option>
+                      <option value="1">1</option>
+                      <option value="1.5">1.5</option>
+                      <option value="2" selected>2</option>
+                      <option value="2.5">2.5</option>
+                      <option value="3">3</option>
+                      <option value="3.5">3.5</option>
+                      <option value="4">4</option>
+                </select>
+              </label>
+            </div>
+            <p class="calc-error" id="rpe-error" role="alert" hidden></p>
+            <div class="calc-output" aria-live="polite">
+              <p class="calc-label" id="rpe-basis">추정 1RM · 5회 @ RPE 8.0 = 81.1% 기준</p>
+              <p class="calc-big"><span id="rpe-result">123.3</span><small>kg</small></p>
+            </div>
+            <p class="calc-label rpe-table-label">목표 반복 × RPE별 추천 작업 중량 (2.5kg 단위)</p>
+            <div class="table-wrap">
+              <table class="rm-table rpe-table" aria-label="목표 반복수와 RPE별 추천 작업 중량">
+                <thead>
+                  <tr><th scope="col">반복＼RPE</th><th scope="col">10</th><th scope="col">9</th><th scope="col">8</th><th scope="col">7</th><th scope="col">6</th></tr>
+                </thead>
+                <tbody id="rpe-load-body"></tbody>
+              </table>
+            </div>
+            <details class="rpe-chart-details">
+              <summary>RPE 퍼센트 표 전체 보기 (RPE 6~10 × 1~12회) · 출처</summary>
+              <div class="table-wrap">
+                <table class="rm-table rpe-chart-table" id="rpe-chart-table" aria-label="RTS RPE 퍼센트 표 전체"></table>
+              </div>
+              <p class="calc-note">출처: Mike Tuchscherer, Reactive Training Systems(RTS) RPE chart — 《The Reactive Training Manual》 공개 장(EliteFTS) 및 널리 재인용되는 RTS 표. 제작자 본인은 “1RM을 도출하는 공식이 아니라 가이드로만 쓰라”고 밝혔습니다.</p>
+            </details>
+            <p class="calc-note">RPE 10 = 여분 반복 0(RIR 0), RPE 8 = 여분 2회. RIR은 RPE와 <code>RIR = 10 − RPE</code>로 자동 동기화됩니다. 표는 평균 추정치라 개인·종목·컨디션에 따라 몇 %p 차이가 나며, 무거운 저반복 세트에서 가장 정확합니다.</p>
+          </article>
+
+          <!-- 06 TDEE·탄단지 -->
+          <article class="calc-card" id="calc-tdee" aria-labelledby="calc-tdee-title">
+            <h3 id="calc-tdee-title"><span class="calc-num">06</span>TDEE·탄단지(매크로) 계산기</h3>
+            <p class="calc-sub"><code>Mifflin-St Jeor</code> BMR × 활동 계수 = 유지 TDEE</p>
+            <div class="calc-fields">
+              <label class="field">
+                <span>성별</span>
+                <select id="tdee-sex">
+                  <option value="male" selected>남성</option>
+                  <option value="female">여성</option>
+                </select>
+              </label>
+              <label class="field">
+                <span>나이 (세)</span>
+                <input id="tdee-age" type="number" inputmode="numeric" min="14" max="90" step="1" value="22" aria-describedby="tdee-error">
+              </label>
+              <label class="field">
+                <span>키 (cm)</span>
+                <input id="tdee-height" type="number" inputmode="decimal" min="120" max="230" step="0.1" value="178" aria-describedby="tdee-error">
+              </label>
+              <label class="field">
+                <span>체중 (kg)</span>
+                <input id="tdee-weight" type="number" inputmode="decimal" min="30" max="250" step="0.1" value="80" aria-describedby="tdee-error">
+              </label>
+              <label class="field field-wide">
+                <span>활동 계수</span>
+                <select id="tdee-activity">
+                  <option value="1.2">좌식 · 주로 앉아 지냄 (×1.2)</option>
+                  <option value="1.375">가벼움 · 주 1~3회 운동 (×1.375)</option>
+                  <option value="1.55" selected>보통 · 주 3~5회 운동 (×1.55)</option>
+                  <option value="1.725">활발 · 주 6~7회 운동 (×1.725)</option>
+                  <option value="1.9">매우 활발 · 매일 강도 높은 훈련·육체노동 (×1.9)</option>
+                </select>
+              </label>
+            </div>
+            <p class="calc-error" id="tdee-error" role="alert" hidden></p>
+            <ul class="calc-list" id="tdee-bmr-list"></ul>
+            <div class="tdee-scenarios" id="tdee-scenarios" aria-live="polite"></div>
+            <p class="calc-label tdee-macro-label">매크로 기준: 단백질 체중 × 1.8 g(범위 1.6~2.2) · 지방 총 열량 25%(범위 20~30%) · 탄수화물 나머지 kcal ÷ 4 · g은 정수 반올림</p>
+            <p class="calc-note">Mifflin-St Jeor 공식은 추정치입니다. 활동 계수는 임의 분류라 실제 소비와 ±10~15% 차이가 납니다. 감량 −400 kcal·증량 +250 kcal는 일반적인 출발점이며, 임신·수유·성장기·질환이 있으면 의료·영양 전문가와 상의하세요. 이 계산기는 의료 진단·처방을 대체하지 않습니다.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- ───────────── FOODS : 한국인 다빈도 식품 20종 ───────────── -->
+    <section class="section section-foods" id="foods" aria-labelledby="foods-title">
+      <div class="clay-decor section-decor foods-decor" aria-hidden="true">
+        <span class="clay-disc clay-disc--butter f-d1"></span>
+        <span class="clay-disc clay-disc--pink f-d2"></span>
+        <span class="clay-bead clay-bead--sky f-b1"></span>
+        <span class="clay-bead clay-bead--yellow f-b2"></span>
+      </div>
+      <div class="wrap">
+        <header class="section-head">
+          <p class="section-kicker">한국인 다빈도 식품 20종 · 0원 · 서버 전송 없음</p>
+          <h2 id="foods-title">단백질·칼로리 스냅샷 20종</h2>
+          <p class="section-desc">식약처 식품영양성분DB(K-FIND)와 농촌진흥청 국가표준식품성분 DB의 일반 참고값으로 자주 먹는 20종을 정리했습니다. 음식 카드를 누르면 <strong>오늘 단백질 장바구니</strong>에 담겨 목표 단백질 대비 달성률이 실시간으로 합산됩니다. 장바구니는 이 브라우저에만 저장됩니다.</p>
+        </header>
+
+        <div class="food-toolbar">
+          <div class="chips" id="food-cats" role="group" aria-label="식품 카테고리 필터"></div>
+          <label class="search-box" for="food-search">
+            <span class="sr-only">식품 검색</span>
+            <svg class="search-icon" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M16.5 16.5 21 21" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>
+            <input id="food-search" type="search" placeholder="식품 이름 검색 (예: 닭가슴살)" autocomplete="off" enterkeyhint="search">
+            <button type="button" class="search-clear" id="food-search-clear" aria-label="식품 검색어 지우기" hidden>×</button>
+          </label>
+        </div>
+        <p class="result-count" id="food-count" role="status" aria-live="polite"></p>
+
+        <div class="food-layout">
+          <div class="food-main">
+            <ul class="food-grid" id="food-grid" aria-label="한국인 다빈도 식품 20종"></ul>
+            <p class="food-empty" id="food-empty" hidden>조건에 맞는 식품이 없습니다. 검색어를 지우거나 다른 카테고리를 눌러 주세요.</p>
+          </div>
+
+          <aside class="protein-cart" id="protein-cart" aria-labelledby="cart-title">
+            <h3 class="cart-title" id="cart-title">오늘 단백질 장바구니</h3>
+            <label class="field cart-goal" for="protein-goal">
+              <span>오늘 단백질 목표 (g)</span>
+              <input id="protein-goal" type="number" inputmode="numeric" min="20" max="400" step="1" value="128">
+            </label>
+            <p class="cart-summary"><strong id="cart-protein">0</strong> g <span class="cart-sep" aria-hidden="true">/</span> <span id="cart-goal-view">128</span> g · <span id="cart-kcal">0</span> kcal</p>
+            <div class="clay-progress cart-progress" id="cart-progress" role="progressbar" aria-label="목표 단백질 달성률" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+              <span class="clay-progress-fill cart-fill" id="cart-fill"></span>
+            </div>
+            <p class="cart-percent" id="cart-percent">달성률 0% · 128 g 더 필요</p>
+            <ul class="cart-list" id="cart-list" aria-label="장바구니에 담은 식품"></ul>
+            <p class="cart-empty" id="cart-empty">아직 담은 음식이 없습니다. 왼쪽 식품 카드를 눌러 담아 보세요.</p>
+            <button type="button" class="btn btn-ghost btn-small cart-clear" id="cart-clear" hidden>장바구니 비우기</button>
+            <p class="tool-note">기준량당 일반 참고값이며 브랜드·조리법·부위·수확 시기에 따라 다릅니다. 알레르기·질환이 있으면 포장 성분표와 전문가 상담을 우선하세요. 이 도구는 의료·영양 처방을 대체하지 않습니다.</p>
+          </aside>
         </div>
       </div>
     </section>
